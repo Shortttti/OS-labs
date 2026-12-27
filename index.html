@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل نظم التشغيل — مذاكرة تفاعلية</title>
+<meta name="claude:search" content="صفحة مذاكرة تفاعلية لمعمل نظم التشغيل CS226 بتبويب لكل لاب. Lab 5 عن Multithreading في Java مع محاكي خيطين، وLab 6 وLab 7 عن جدولة FCFS وSJF مع راسم Gantt chart خطوة بخطوة ومقارنة بينهم وحاسبة Waiting وTurnaround time. فيها شرح الكود بالنقر وتمارين اختيار وحسابات وإكمال فراغات وتوقع مخرجات واكتشاف أخطاء مع تصحيح فوري.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b1020,#e8ecf8);--mut:light-dark(#4a5470,#9aa5c4);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#cfd7f3,#26304f);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--ok:light-dark(#0a7a45,#3ddc84);--bad:light-dark(#c2261b,#ff6b5e);--amb:light-dark(#b86e00,#ffb84d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Arabic","Space Grotesk",sans-serif;line-height:1.2;margin:0}
+h2{font-size:30px;margin-bottom:6px}h3{font-size:19px}
+.en,code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+.lead{color:var(--mut);max-width:70ch;margin:4px 0 20px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1.5px solid var(--co2);background:transparent;color:var(--co2);padding:9px 16px;min-height:44px;font-weight:600}
+button.pri{background:var(--co);border-color:var(--co);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+table.t{border-collapse:collapse;width:100%;font-family:"Times New Roman",Times,serif;font-size:18px}
+table.t th,table.t td{border:1px solid var(--line);padding:10px 12px;text-align:start;vertical-align:top}
+table.t th{background:var(--zone);font-weight:700}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table.t{font-size:15px}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:var(--co);color:#fff}
+.strip .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+.strip b{font-family:"Space Grotesk";font-size:15px;letter-spacing:.02em}
+.strip span{font-size:14px;opacity:.9}
+.hero{padding:28px 0 40px}
+.hero h1{font-size:44px;margin-bottom:6px}
+.hero h1 .en{font-family:"Space Grotesk";font-weight:700}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:20px}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+.lanes{display:grid;gap:12px}
+.lane{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:var(--zone)}
+.lane.main{background:transparent}
+.lane h3{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px}
+.badge{font:600 13px "JetBrains Mono";padding:4px 10px;border-radius:999px;border:1.5px solid currentColor;direction:ltr}
+.b-NEW{color:var(--mut)}.b-RUNNABLE{color:var(--co2)}.b-TERMINATED{color:var(--ok)}.b-MAIN{color:var(--amb)}
+.prog{display:flex;gap:4px;margin-top:10px;direction:ltr}
+.prog i{flex:1;height:10px;border-radius:3px;background:var(--line);transition:background .2s}
+.prog i.on{background:var(--co2)}
+.console{background:#0b1020;color:#d7def5;border-radius:12px;padding:14px 16px;min-height:360px;font:14px/1.75 "JetBrains Mono";direction:ltr;text-align:left;overflow:auto;max-height:430px}
+.console div{white-space:pre}
+.console .t1{color:#8fb0ff}.console .t2{color:#ffc46b}.console .ok{color:#4fe08f}
+.console .new{animation:fl .5s}
+@keyframes fl{from{background:#1240e055}to{background:transparent}}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.note{margin-top:12px;padding:12px 14px;border-inline-start:4px solid var(--amb);background:var(--zone);border-radius:6px;font-size:15.5px}
+.seen{font-size:15px;color:var(--mut);margin-top:8px}
+</style>
+<div class="strip"><div class="wrap"><b>CS226 · Operating System Lab</b><span>الاختبار: الاثنين 14 ديسمبر · 10:00 ص · النطاق Labs 5–9</span></div></div>
+<style>
+.labnav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.labnav .wrap{display:flex;gap:8px;padding-top:10px;padding-bottom:10px;overflow-x:auto}
+.labnav a{flex:none;text-decoration:none;font-weight:600;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);min-height:40px;display:inline-flex;align-items:center}
+.labnav a.on{background:var(--co);border-color:var(--co);color:#fff}
+.labnav a.soon{opacity:.45;pointer-events:none}
+</style>
+<nav class="labnav"><div class="wrap" id="nav">
+  <a href="#lab5" data-l="lab5">Lab 5 · Threads</a>
+  <a href="#lab6" data-l="lab6">Lab 6 · FCFS</a>
+  <a href="#lab7" data-l="lab7">Lab 7 · SJF</a>
+  <a href="#lab8" data-l="lab8">Lab 8 · Banker's</a>
+  <a href="#lab9" data-l="lab9">Lab 9 · Fit</a>
+</div></nav>
+
+<main id="lab5">
+<header class="wrap hero">
+  <h1>Lab 5: <span class="en">Multithreading</span></h1>
+  <p class="lead">شغّلي نفس الكود أكثر من مرة وشوفي كيف يتغير ترتيب المخرجات. هذي أهم فكرة في اللاب، وهي اللي يجي منها سؤال الـ Output.</p>
+  <div class="sim">
+    <div>
+      <div class="lanes">
+        <div class="lane main"><h3><span>Main thread</span><span class="badge b-MAIN" id="mst">main()</span></h3>
+          <div class="prog" id="pm"></div></div>
+        <div class="lane"><h3><span class="en">thread1 → "Thread-1"</span><span class="badge b-NEW" id="s1">—</span></h3>
+          <div class="prog" id="p1"></div></div>
+        <div class="lane"><h3><span class="en">thread2 → "Thread-2"</span><span class="badge b-NEW" id="s2">—</span></h3>
+          <div class="prog" id="p2"></div></div>
+      </div>
+      <div class="ctrls">
+        <button class="pri" id="run">تشغيل كامل</button>
+        <button id="step">خطوة واحدة</button>
+        <button id="reset">إعادة</button>
+      </div>
+      <p class="seen" id="seen"></p>
+    </div>
+    <div>
+      <div class="console" id="con" aria-live="polite"><div style="color:#7d88a8">run:</div></div>
+      <div class="note">الثابت في كل تشغيل: سطرين <span class="en">New</span> يطلعون أول، و<span class="en">Thread-1</span> قبل <span class="en">Thread-2</span>، لأن الـ constructor ينفّذ داخل <span class="en">main()</span> قبل أي <span class="en">start()</span>. وداخل كل thread الترتيب ثابت: <span class="en">Running ← 4 ← 3 ← 2 ← 1 ← Dead</span>. اللي يتغير هو <b>التداخل بين الـ threads</b> فقط.</div>
+    </div>
+  </div>
+</header>
+
+<style>
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:18px}
+.card ul{margin:8px 0 0;padding-inline-start:20px}
+.key{background:var(--zone);border-radius:10px;padding:14px 16px;margin-top:16px;font-weight:600}
+.key .en{color:var(--co2)}
+</style>
+<section id="concepts"><div class="wrap">
+  <h2>المفاهيم</h2>
+  <p class="lead">هذا الجزء يجي منه اختياري وإجابات قصيرة في الورقي.</p>
+  <div class="g2">
+    <div class="card"><h3>وش هو <span class="en">Multithreading</span>؟</h3>
+      <ul>
+        <li>Java فيها دعم جاهز له (<span class="en">built-in support</span>).</li>
+        <li>البرنامج فيه <b>جزئين أو أكثر</b> يشتغلون بنفس الوقت (<span class="en">concurrently</span>).</li>
+        <li>كل جزء اسمه <span class="en">thread</span>، وله <b>مسار تنفيذ منفصل</b> (<span class="en">separate path of execution</span>).</li>
+        <li>هو <b>نوع خاص من Multitasking</b> (<span class="en">specialized form of multitasking</span>).</li>
+        <li>يحسّن <span class="en">CPU utilization</span> و<span class="en">responsiveness</span>، ويقلل <span class="en">idle time</span>.</li>
+      </ul></div>
+    <div class="card"><h3>نوعين من <span class="en">Multitasking</span></h3>
+      <ul>
+        <li><b class="en">Process-based</b>: النظام يشغّل عدة <b>برامج</b> بنفس الوقت، ولكل process ذاكرتها وresources خاصة فيها. التبديل بينها اسمه <span class="en">process context switch</span>.</li>
+        <li><b class="en">Thread-based</b>: عدة threads <b>داخل process وحدة</b>، تتشارك ذاكرتها وresources حقتها، ولكل thread <span class="en">execution state</span> خاص فيه.</li>
+      </ul></div>
+  </div>
+  <p class="key">احفظيها حرفياً: <span class="en">The thread is the smallest unit of dispatchable code.</span><br>يعني: الـ thread هو أصغر وحدة كود يقدر النظام يرسلها للـ CPU.</p>
+
+  <h3 style="margin:28px 0 10px"><span class="en">Process</span> vs <span class="en">Thread</span></h3>
+  <div class="scroll"><table class="t">
+    <thead><tr><th>وجه المقارنة</th><th>Process</th><th>Thread</th></tr></thead>
+    <tbody>
+      <tr><td>الوزن</td><td>Heavyweight</td><td>Lightweight</td></tr>
+      <tr><td>الذاكرة</td><td>Own separate address space</td><td>Shares the same address space of the process</td></tr>
+      <tr><td>التواصل</td><td>Inter-process communication is expensive and limited</td><td>Inter-thread communication is inexpensive</td></tr>
+      <tr><td>Context switching</td><td>Costly</td><td>Low cost</td></tr>
+      <tr><td>Overhead</td><td>More</td><td>Less</td></tr>
+    </tbody></table></div>
+  <p class="seen">في السلايد مكتوب في عمود Thread "Interprocess" و"from one process to another"، وهذا خطأ نسخ. الصحيح: <span class="en">inter-thread</span> و<span class="en">from one thread to another</span>.</p>
+</div></section>
+
+<style>
+.states{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.states button{font-family:"JetBrains Mono";direction:ltr}
+.states button.sel{background:var(--co);border-color:var(--co);color:#fff}
+.sbox{border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;min-height:110px;background:var(--zone)}
+.sbox b{font-family:"JetBrains Mono"}
+.trap{margin-top:16px}
+</style>
+<section id="states"><div class="wrap">
+  <h2><span class="en">Thread States</span></h2>
+  <p class="lead">اضغطي على كل حالة عشان تشوفين معناها ومتى يدخلها الـ thread.</p>
+  <div class="states" id="stBtns"></div>
+  <div class="sbox" id="stBox"></div>
+  <div class="scroll trap"><table class="t">
+    <thead><tr><th>الحالة</th><th>متى</th><th>مثال</th></tr></thead>
+    <tbody>
+      <tr><td>NEW</td><td>انخلق وما بدأ</td><td>بعد new Thread(...) وقبل start()</td></tr>
+      <tr><td>RUNNABLE</td><td>ينفّذ أو جاهز ينفّذ أول ما يحصل CPU</td><td>بعد start()</td></tr>
+      <tr><td>BLOCKED</td><td>ينتظر lock</td><td>يبي يدخل جزء مقفل عليه thread ثاني</td></tr>
+      <tr><td>WAITING</td><td>ينتظر حدث بدون وقت محدد</td><td>wait() أو join() بدون timeout</td></tr>
+      <tr><td>TIMED_WAITING</td><td>ينتظر مدة محددة</td><td>sleep()، أو wait()/join() مع timeout</td></tr>
+      <tr><td>TERMINATED</td><td>خلّص التنفيذ</td><td>لما run() تخلص</td></tr>
+    </tbody></table></div>
+  <p class="seen">في كود المانول تنطبع نصوص <span class="en">"State: New / Running / Dead"</span>، وهذي نصوص كتبها المبرمج للتوضيح. الأسماء الرسمية في Java هي اللي في الجدول، و<span class="en">Dead</span> يقابلها <span class="en">TERMINATED</span>.</p>
+</div></section>
+
+<style>
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:10px}
+.st{border:1.5px solid var(--line);border-radius:12px;padding:16px;position:relative}
+.st .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--co);color:#fff;font:700 16px "Space Grotesk";margin-bottom:8px}
+.st pre{margin:10px 0 0;background:var(--zone);padding:10px;border-radius:8px;font-size:13.5px;overflow-x:auto;text-align:left}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:22px}
+</style>
+<section id="create"><div class="wrap">
+  <h2>كيف ننشئ <span class="en">Thread</span> في Java؟</h2>
+  <p class="lead">فيه طريقتين: <b class="en">Implement the Runnable interface</b> أو <b class="en">Extend the Thread class</b>. كود اللاب يستخدم الأولى، وتمشي على 3 خطوات:</p>
+  <div class="steps3">
+    <div class="st"><span class="n">1</span><h3>نسوي Task class</h3><p>كلاس يسوي <span class="en">implements Runnable</span>، ونكتب داخله الدالة الوحيدة المطلوبة <span class="en">run()</span>. هي اللي فيها شغل الـ thread.</p>
+      <pre>class TaskClass implements Runnable {
+  public void run() { ... }
+}</pre></div>
+    <div class="st"><span class="n">2</span><h3>نغلّفه بـ Thread</h3><p>ننشئ object من الـ task، ونعطيه لـ constructor حق <span class="en">Thread</span>. هنا الحالة <span class="en">NEW</span>.</p>
+      <pre>TaskClass task = new TaskClass();
+Thread thread = new Thread(task);</pre></div>
+    <div class="st"><span class="n">3</span><h3>نشغّله</h3><p>نستدعي <span class="en">start()</span>، فيصير الـ thread <span class="en">RUNNABLE</span> والنظام يستدعي <span class="en">run()</span> بنفسه في مسار جديد.</p>
+      <pre>thread.start();</pre></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>ليش ما نكتب <span class="en">task.start()</span>؟</h3><p>لأن <span class="en">Runnable</span> ما فيها إلا <span class="en">run()</span>. دالة <span class="en">start()</span> موجودة في كلاس <span class="en">Thread</span> بس، عشان كذا لازم نغلّف الـ task بـ <span class="en">new Thread(task)</span>.</p></div>
+    <div class="card"><h3><span class="en">run()</span> مقابل <span class="en">start()</span></h3><p><span class="en">run()</span> نكتب فيها الشغل. <span class="en">start()</span> تفتح thread جديد وهي اللي تستدعي <span class="en">run()</span> بنفسها. وانتهاء <span class="en">run()</span> يعني نهاية الـ thread.</p></div>
+  </div>
+</div></section>
+
+<style>
+.code{background:#0b1020;color:#d7def5;border-radius:12px;padding:16px 4px;font:14.5px/1.85 "JetBrains Mono";direction:ltr;text-align:left;overflow-x:auto;counter-reset:ln}
+.code div{white-space:pre;padding:0 14px 0 0}
+.code div::before{counter-increment:ln;content:counter(ln);display:inline-block;width:34px;text-align:right;margin-right:14px;color:#55607e}
+.code .kw{color:#ff9e64}.code .ty{color:#7aa2ff}.code .s{color:#9ece6a}.code .c{color:#6b7394}
+.code .hot{cursor:pointer;border-bottom:2px dashed #ffb84d;padding:0 1px;border-radius:3px}
+.code .hot:hover,.code .hot.act{background:#ffb84d33}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.exp{border:1.5px solid var(--line);border-radius:12px;padding:18px;background:var(--zone);align-self:start;position:sticky;top:16px}
+@media(max-width:860px){.exp{position:static}}
+.exp h3{color:var(--co2);font-family:"JetBrains Mono";direction:ltr;text-align:right}
+</style>
+<section id="code"><div class="wrap">
+  <h2>كود <span class="en">Activity 2</span> سطر سطر</h2>
+  <p class="lead">الأجزاء اللي تحتها خط برتقالي هي اللي يجي منها "املئي الفراغ" غالباً. اضغطي عليها.</p>
+  <div class="cgrid">
+    <div class="code" id="codeBox"></div>
+    <div class="exp" id="exp"><h3>اختاري جزء من الكود</h3><p>اضغطي على أي كلمة تحتها خط برتقالي.</p></div>
+  </div>
+</div></section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 20px}
+.tabs button.sel{background:var(--co);border-color:var(--co);color:#fff}
+.q{border:1.5px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.q p.qt{margin:0 0 10px;font-weight:600;direction:ltr;text-align:left;font-family:"Inter","IBM Plex Sans Arabic",sans-serif}
+.q p.qa{margin:0 0 10px;font-weight:600}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;direction:ltr;border-color:var(--line);color:var(--ink);font-weight:500}
+.opts button.ar{text-align:right;direction:rtl}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb{margin-top:10px;font-size:15.5px;display:none}
+.fb.show{display:block}
+.fb b.y{color:var(--ok)}.fb b.n{color:var(--bad)}
+.blank{font:600 15px "JetBrains Mono";width:9.5em;padding:4px 8px;border-radius:6px;border:1.5px solid #ffb84d;background:#1c2440;color:#fff;font-size:16px}
+.blank.right{border-color:#4fe08f}.blank.wrong{border-color:#ff6b5e}
+.score{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:14px 18px;border-radius:12px;background:var(--zone);margin-bottom:18px;font-weight:600}
+.score .big{font:700 28px "Space Grotesk";color:var(--co2)}
+.out{background:#0b1020;color:#d7def5;border-radius:10px;padding:12px 14px;font:13.5px/1.7 "JetBrains Mono";direction:ltr;text-align:left;margin:8px 0 12px;white-space:pre;overflow-x:auto}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section id="practice"><div class="wrap">
+  <h2>تدريب بنفس شكل الاختبار</h2>
+  <p class="lead">أربع أنواع أسئلة: اختياري، املئي الفراغ، توقعي الـ Output، وين الخطأ. التصحيح يطلع لك فوراً مع الشرح.</p>
+  <div class="score"><span>نتيجتك</span><span class="big" id="sc">0 / 0</span><span id="scd" style="color:var(--mut);font-weight:400"></span><button id="rst" style="margin-inline-start:auto">ابدئي من جديد</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="pane"></div>
+</div></section>
+
+</main>
+<main id="lab6" hidden>
+<style>
+.gin{width:100%;border-collapse:collapse;font-family:"Times New Roman",Times,serif;font-size:18px}
+.gin th,.gin td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.gin th{background:var(--zone)}
+.gin input{width:4.2em;font:600 16px "JetBrains Mono";text-align:center;padding:6px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.gin .x{min-height:36px;padding:4px 10px;border-color:var(--line);color:var(--bad)}
+.gantt{margin-top:18px;direction:ltr;padding:0 10px}
+.gbar{display:flex;height:64px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:var(--zone)}
+.gbar div{display:grid;place-items:center;color:#fff;font:700 17px "Space Grotesk";border-right:2px solid var(--bg);animation:grow .35s ease-out;transform-origin:left}
+.gbar .idle{background:repeating-linear-gradient(45deg,var(--line) 0 6px,transparent 6px 12px);color:var(--mut);font-size:13px}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.gtime{position:relative;height:26px;font:600 14px "JetBrains Mono";color:var(--mut)}
+.gtime span{position:absolute;transform:translateX(-50%);top:4px}
+.why{margin-top:14px;padding:12px 14px;border-inline-start:4px solid var(--co2);background:var(--zone);border-radius:6px;min-height:52px}
+.res td.f{font-family:"JetBrains Mono";font-size:15px;direction:ltr}
+.avg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:14px}
+.avg div{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.avg b{display:block;font:700 26px "Space Grotesk";color:var(--co2);direction:ltr;text-align:right}
+.avg small{font-family:"JetBrains Mono";direction:ltr;display:block;text-align:right;color:var(--mut)}
+.warn{margin-top:16px;padding:14px 16px;border:1.5px solid var(--amb);border-radius:10px;background:color-mix(in srgb,var(--amb) 10%,transparent)}
+.calc input{width:3.6em}
+.calc input.right{border-color:var(--ok)}.calc input.wrong{border-color:var(--bad)}
+</style>
+
+<header class="wrap hero">
+  <h1>Lab 6: <span class="en">FCFS Scheduling</span></h1>
+  <p class="lead"><span class="en">First Come First Serve</span>: اللي يوصل أول ياخذ الـ CPU أول، ويكمل لين يخلص. غيّري الأرقام في الجدول واضغطي "خطوة" وشوفي الـ Gantt chart ينبني قدامك.</p>
+  <div class="cgrid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
+    <div>
+      <div class="scroll"><table class="gin"><thead><tr><th>Process</th><th>Arrival</th><th>Burst (CPU)</th><th></th></tr></thead><tbody id="g6in"></tbody></table></div>
+      <div class="ctrls">
+        <button id="g6add">+ Process</button>
+        <button id="g6man">مثال المانول</button>
+        <button id="g6rnd">مثال عشوائي</button>
+      </div>
+    </div>
+    <div>
+      <div class="ctrls" style="margin-top:0">
+        <button class="pri" id="g6step">خطوة</button>
+        <button id="g6all">حل كامل</button>
+        <button id="g6rst">إعادة</button>
+      </div>
+      <div class="gantt"><div class="gbar" id="g6bar"></div><div class="gtime" id="g6time"></div></div>
+      <div class="why" id="g6why">اضغطي <b>خطوة</b> عشان نبدأ.</div>
+    </div>
+  </div>
+  <div class="scroll" style="margin-top:20px"><table class="t res"><thead><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT − AT</th><th>WT = TAT − BT</th></tr></thead><tbody id="g6res"></tbody></table></div>
+  <div class="avg"><div>متوسط Waiting Time<b id="g6aw">—</b><small id="g6awf"></small></div><div>متوسط Turnaround Time<b id="g6at">—</b><small id="g6atf"></small></div></div>
+</header>
+
+<section><div class="wrap">
+  <h2>المفاهيم والمصطلحات</h2>
+  <div class="g2">
+    <div class="card"><h3>وش هو FCFS؟</h3><ul>
+      <li>نعرف عدد الـ processes والـ <span class="en">CPU burst time</span> لكل وحدة.</li>
+      <li><b class="en">Non-preemptive</b>: اللي ياخذ الـ CPU يكمل شغله كامل وبعدين يتركه، ما أحد يقاطعه.</li>
+      <li>الجدولة على أساس <b class="en">Arrival time</b> بس، بغض النظر عن أي شي ثاني.</li>
+      <li>نحسب <span class="en">Waiting</span> و<span class="en">Turnaround</span> لكل process، والمتوسطات.</li>
+    </ul></div>
+    <div class="card"><h3>المصطلحات</h3><ul>
+      <li><b class="en">Arrival Time (AT)</b>: وقت وصول الـ process للـ ready queue.</li>
+      <li><b class="en">Burst Time (BT)</b>: كم يحتاج من وقت CPU.</li>
+      <li><b class="en">Completion Time (CT)</b>: الوقت اللي خلّص فيه.</li>
+      <li><b class="en">Turnaround Time = CT − AT</b>: كم قعد في النظام كله.</li>
+      <li><b class="en">Waiting Time = TAT − BT</b>: كم قعد ينتظر بدون ما يشتغل.</li>
+    </ul></div>
+  </div>
+  <p class="key">طريقة الحل اليدوي: رتّبي حسب <span class="en">AT</span> ← ارسمي <span class="en">Gantt chart</span> ← اكتبي <span class="en">CT</span> لكل واحد من الرسمة ← <span class="en">TAT = CT − AT</span> ← <span class="en">WT = TAT − BT</span> ← المتوسط = المجموع ÷ عدد الـ processes.</p>
+
+  <h3 style="margin:28px 0 10px">مثال المانول محلول</h3>
+  <div class="scroll"><table class="t"><thead><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr></thead><tbody>
+    <tr><td>P1</td><td>4</td><td>5</td><td>21</td><td>21 − 4 = 17</td><td>17 − 5 = 12</td></tr>
+    <tr><td>P2</td><td>0</td><td>7</td><td>7</td><td>7 − 0 = 7</td><td>7 − 7 = 0</td></tr>
+    <tr><td>P3</td><td>2</td><td>9</td><td>16</td><td>16 − 2 = 14</td><td>14 − 9 = 5</td></tr>
+  </tbody></table></div>
+  <p class="seen">Gantt: <span class="en">| P2 0–7 | P3 7–16 | P1 16–21 |</span> · متوسط WT = 17 ÷ 3 = <b>5.67</b> · متوسط TAT = 38 ÷ 3 = <b>12.67</b>. المانول كتبها 5.66 و12.66 لأنه قصّ الكسر بدل التقريب.</p>
+
+  <div class="warn"><b>انتبهي لمعادلة المانول:</b> <span class="en">waitingtime[i] = cputime[i−1] + waitingtime[i−1] − arrivaltime[i]</span>. هذي تعطي جواب صحيح بس إذا أول process واصل عند <span class="en">0</span> وما فيه وقت فاضي. في مثال المانول تعطي P1 = 9 + 5 − 4 = <b>10</b>، والصحيح <b>12</b>.<br>الطريقة المضمونة دايماً: <b>WT = (وقت بدايته في Gantt) − AT</b>. وإذا الـ CPU فاضي ووصل process بعدين، يبدأ وقت وصوله.</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>كود المانول سطر سطر</h2>
+  <p class="lead">هذا الكود يفترض إن <b>كل الـ processes وصلت عند 0</b>، يعني يتجاهل الـ Arrival time، ويشتغل بالترتيب اللي في المصفوفة. اضغطي على الأجزاء اللي تحتها خط.</p>
+  <div class="cgrid">
+    <div class="code" id="c6Box"></div>
+    <div class="exp" id="c6exp"><h3>اختاري جزء من الكود</h3><p>اضغطي على أي جزء تحته خط برتقالي.</p></div>
+  </div>
+  <p class="seen" style="margin-bottom:4px">مخرجات الأرقام بالمصفوفة {10, 5, 8}:</p><div class="out">WT  = 0, 10, 15
+TAT = 10, 15, 23
+Average waiting time = 8.333333
+Average turn around time = 16</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>تدريب بنفس شكل الاختبار</h2>
+  <p class="lead">فيه تبويب <b>حسابات</b> يعطيك مسألة جديدة كل مرة، حليها مثل الورقي بالضبط.</p>
+  <div class="score"><span>نتيجتك</span><span class="big" id="p6sc">0 / 0</span><span id="p6scd" style="color:var(--mut);font-weight:400"></span><button id="p6rst" style="margin-inline-start:auto">ابدئي من جديد</button></div>
+  <div class="tabs" id="p6tabs"></div>
+  <div id="p6pane"></div>
+</div></section>
+</main>
+
+<main id="lab7" hidden>
+<style>
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:46px;align-items:center;direction:ltr;justify-content:flex-end}
+.pool .chip{font:600 15px "JetBrains Mono";padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
+.pool .chip.pick{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.pool .chip.wait{opacity:.45;border-style:dashed}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.cmp > div{border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.cmp b.big{font:700 26px "Space Grotesk";color:var(--co2)}
+</style>
+
+<header class="wrap hero">
+  <h1>Lab 7: <span class="en">SJF Scheduling</span></h1>
+  <p class="lead"><span class="en">Shortest Job First (non-preemptive)</span>: كل ما يفضى الـ CPU، نشوف مين <b>وصل</b>، ونختار منهم <b>أقصر BT</b>. اضغطي "خطوة" وشوفي الـ pool (المجموعة الجاهزة) والاختيار.</p>
+  <div class="cgrid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
+    <div>
+      <div class="scroll"><table class="gin"><thead><tr><th>Process</th><th>Arrival</th><th>Burst (CPU)</th><th></th></tr></thead><tbody id="g7in"></tbody></table></div>
+      <div class="ctrls">
+        <button id="g7add">+ Process</button>
+        <button id="g7man">مثال المانول</button>
+        <button id="g7rnd">مثال عشوائي</button>
+      </div>
+    </div>
+    <div>
+      <div class="ctrls" style="margin-top:0">
+        <button class="pri" id="g7step">خطوة</button>
+        <button id="g7all">حل كامل</button>
+        <button id="g7rst">إعادة</button>
+      </div>
+      <div class="gantt"><div class="gbar" id="g7bar"></div><div class="gtime" id="g7time"></div></div>
+      <div class="why" id="g7why">اضغطي <b>خطوة</b> عشان نبدأ.</div>
+      <div class="pool" id="g7pool"></div>
+    </div>
+  </div>
+  <div class="scroll" style="margin-top:20px"><table class="t res"><thead><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT − AT</th><th>WT = TAT − BT</th></tr></thead><tbody id="g7res"></tbody></table></div>
+  <div class="avg"><div>متوسط Waiting Time<b id="g7aw">—</b><small id="g7awf"></small></div><div>متوسط Turnaround Time<b id="g7at">—</b><small id="g7atf"></small></div></div>
+  <div class="cmp" id="g7cmp" hidden>
+    <div><h3>نفس الـ processes بـ FCFS</h3><div class="gantt"><div class="gbar" id="g7fb"></div><div class="gtime" id="g7ft"></div></div><p>متوسط WT = <b class="big" id="g7fw"></b></p></div>
+    <div><h3>المقارنة</h3><p id="g7cmpt"></p></div>
+  </div>
+</header>
+
+<section><div class="wrap">
+  <h2>المفاهيم</h2>
+  <div class="g2">
+    <div class="card"><h3>وش هو SJF؟</h3><ul>
+      <li>الجدولة على أساس <b>أقصر CPU time</b> (<span class="en">shortest CPU time</span>).</li>
+      <li><b class="en">Non-preemptive</b>: اللي ياخذ الـ CPU يكمل لين يخلص.</li>
+      <li>ما يشتغل process قبل ما <b>يوصل</b>، فنختار بس من اللي وصلوا.</li>
+      <li>إذا تساوى الـ BT بين اثنين: نكسر التعادل بـ <b>FCFS</b>، يعني اللي وصل أول.</li>
+    </ul></div>
+    <div class="card"><h3>نقاط من المانول ممكن تجي اختياري</h3><ul>
+      <li>SJF <b class="en">provably optimal</b>: يعطي <b>أقل متوسط waiting time</b> لمجموعة processes.</li>
+      <li>الاسم الأدق: <b class="en">shortest next CPU burst</b>، لأنه يعتمد على طول الـ burst الجاي مو الطول الكلي.</li>
+      <li>الصعوبة الحقيقية فيه: <b>معرفة طول الـ CPU burst الجاي</b>.</li>
+    </ul></div>
+  </div>
+  <p class="key">الـ Algorithm: رتّبي حسب <span class="en">AT</span> ← ابدئي بأقل AT (ولو فيه تعادل، أقل BT) ← بعد ما يخلص، سوّي <span class="en">pool</span> من اللي وصلوا لين هذي اللحظة ← اختاري منه أقل <span class="en">BT</span> ← كرري.</p>
+
+  <h3 style="margin:28px 0 10px">مثال المانول محلول</h3>
+  <div class="scroll"><table class="t"><thead><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr></thead><tbody>
+    <tr><td>P1</td><td>4</td><td>5</td><td>12</td><td>12 − 4 = 8</td><td>8 − 5 = 3</td></tr>
+    <tr><td>P2</td><td>0</td><td>7</td><td>7</td><td>7 − 0 = 7</td><td>7 − 7 = 0</td></tr>
+    <tr><td>P3</td><td>2</td><td>9</td><td>21</td><td>21 − 2 = 19</td><td>19 − 9 = 10</td></tr>
+  </tbody></table></div>
+  <p class="seen">Gantt: <span class="en">| P2 0–7 | P1 7–12 | P3 12–21 |</span>. عند t = 0 ما فيه غير P2. وعند t = 7 الـ pool فيه P3 (BT = 9) وP1 (BT = 5)، فنختار <b>P1</b> مع إن P3 وصل قبله. متوسط WT = 13 ÷ 3 = <b>4.33</b>، ومتوسط TAT = 34 ÷ 3 = <b>11.33</b>. قارنيها بـ FCFS لنفس المثال: 5.67.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>كود المانول سطر سطر</h2>
+  <p class="lead">هذا الكود يفترض إن <b>كل الـ processes وصلت عند 0</b>. يرتّب حسب BT بـ <b>Bubble sort</b> وبعدها يحسب مثل FCFS. اضغطي على الأجزاء اللي تحتها خط.</p>
+  <div class="cgrid">
+    <div class="code" id="c7Box"></div>
+    <div class="exp" id="c7exp"><h3>اختاري جزء من الكود</h3><p>اضغطي على أي جزء تحته خط برتقالي.</p></div>
+  </div>
+  <p class="seen" style="margin-bottom:4px">مخرجات مثال المانول (n = 3، والـ BT = 24، 3، 3)، وجربتها على Java فعلياً:</p>
+  <div class="out"> PROCESS BT WT TAT
+ 2 3 0 3
+ 3 3 3 6
+ 1 24 6 30
+Avg waiting time=3.0
+Avg turn around time=13.0</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>تدريب بنفس شكل الاختبار</h2>
+  <p class="lead">تبويب <b>حسابات</b> يعطيك مسألة SJF جديدة كل مرة.</p>
+  <div class="score"><span>نتيجتك</span><span class="big" id="p7sc">0 / 0</span><span id="p7scd" style="color:var(--mut);font-weight:400"></span><button id="p7rst" style="margin-inline-start:auto">ابدئي من جديد</button></div>
+  <div class="tabs" id="p7tabs"></div>
+  <div id="p7pane"></div>
+</div></section>
+</main>
+
+<main id="lab8" hidden>
+<style>
+.bk{border-collapse:collapse;font-family:"Times New Roman",Times,serif;font-size:17px;direction:ltr;margin-inline:auto}
+.bk th,.bk td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.bk th{background:var(--zone)}
+.bk th.grp{font-size:16px}
+.bk input{width:2.6em;font:600 15px "JetBrains Mono";text-align:center;padding:5px 2px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.bk td.nd{font:700 15px "JetBrains Mono";color:var(--co2);background:color-mix(in srgb,var(--co2) 7%,transparent)}
+.bk td.neg{color:var(--bad)}
+.bk tr.cur td{background:color-mix(in srgb,var(--amb) 18%,transparent)}
+.bk tr.ok td.fin{color:var(--ok);font-weight:700}
+.bk td.fin{font:700 15px "JetBrains Mono"}
+.vec{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;direction:ltr;justify-content:flex-end}
+.vec .lab{font-weight:700;font-family:"IBM Plex Sans Arabic"}
+.vec .v{display:flex;gap:4px}
+.vec .v span{display:grid;place-items:center;min-width:38px;height:38px;border-radius:8px;border:1.5px solid var(--line);font:700 16px "JetBrains Mono";background:var(--bg)}
+.vec .v span.g{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.vec .v span.r{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.seq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;direction:ltr;justify-content:flex-end;margin-top:12px;min-height:40px}
+.seq span{font:700 16px "Space Grotesk";padding:6px 12px;border-radius:8px;background:var(--co);color:#fff}
+.seq i{font-style:normal;color:var(--mut)}
+.verdict{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:600}
+.verdict.safe{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1.5px solid var(--ok)}
+.verdict.unsafe{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1.5px solid var(--bad)}
+.req{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.req select,.req input{font:600 15px "JetBrains Mono";padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.req input{width:3em;text-align:center}
+.vecs td:not(:first-child){direction:ltr;text-align:right}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0 0}
+.steps li{counter-increment:s;padding:10px 12px 10px 12px;border-inline-start:3px solid var(--co2);margin-bottom:8px;background:var(--zone);border-radius:6px}
+.steps li::before{content:counter(s) ". ";font-weight:700;color:var(--co2)}
+</style>
+
+<header class="wrap hero">
+  <h1>Lab 8: <span class="en">Banker's Algorithm</span></h1>
+  <p class="lead">هل النظام في <b class="en">safe state</b>؟ عدّلي المصفوفات، وبيتحسب الـ <span class="en">Need</span> لحاله. بعدها اضغطي "خطوة" وشوفي الخوارزمية تدور على process تقدر تخلص.</p>
+  <div class="ctrls" style="margin-top:0">
+    <button id="b8man">مثال المانول (A B C D)</button>
+    <button id="b8code">مثال الكود (P0–P4)</button>
+    <button id="b8rnd">مثال عشوائي</button>
+  </div>
+  <div class="scroll" style="margin-top:14px"><table class="bk" id="b8tbl"></table></div>
+  <div class="ctrls">
+    <button class="pri" id="b8step">خطوة</button>
+    <button id="b8all">حل كامل</button>
+    <button id="b8rst">إعادة</button>
+  </div>
+  <div class="vec" id="b8vec"></div>
+  <div class="why" id="b8why">اضغطي <b>خطوة</b>. نبدأ بـ <span class="en">Work = Available</span>، وكل الـ processes <span class="en">Finish = false</span>.</div>
+  <div class="seq" id="b8seq"></div>
+  <div id="b8ver"></div>
+</header>
+
+<section><div class="wrap">
+  <h2>المفاهيم</h2>
+  <div class="g2">
+    <div class="card"><h3>الفكرة</h3><ul>
+      <li>خوارزمية لـ <b class="en">Deadlock Avoidance</b>، يعني تمنع الـ deadlock قبل لا يصير.</li>
+      <li>كل process جديد <b>يعلن الحد الأقصى</b> اللي ممكن يحتاجه من كل resource (<span class="en">Max</span>).</li>
+      <li>لما process يطلب resources، النظام يتأكد إن إعطاءه <b>يخلي النظام safe</b>. إذا إيه يعطيه، وإذا لا ينتظر.</li>
+      <li><b class="en">Safe state</b>: نقدر نخلّص كل الـ processes بترتيب معيّن. وهذا الترتيب اسمه <b class="en">safe sequence</b>.</li>
+    </ul></div>
+    <div class="card"><h3>هياكل البيانات (n processes، m resources)</h3><ul>
+      <li><b class="en">Available</b>: مصفوفة طولها <b>m</b>. كم متوفر من كل resource الحين.</li>
+      <li><b class="en">Max</b>: <b>n × m</b>. أقصى شي ممكن يطلبه كل process.</li>
+      <li><b class="en">Allocation</b>: <b>n × m</b>. كم ماخذ كل process الحين.</li>
+      <li><b class="en">Need</b>: <b>n × m</b>. كم باقي يحتاج.</li>
+    </ul></div>
+  </div>
+  <p class="key"><span class="en">Need[i][j] = Max[i][j] − Allocation[i][j]</span></p>
+
+  <h3 style="margin:28px 0 6px">Safety Algorithm</h3>
+  <ol class="steps">
+    <li><span class="en">Work = Available</span>، و<span class="en">Finish[i] = false</span> لكل الـ processes.</li>
+    <li>دوري على <span class="en">i</span> فيه <span class="en">Finish[i] == false</span> <b>و</b> <span class="en">Need<sub>i</sub> ≤ Work</span>، والمقارنة لكل resource. إذا ما فيه، روحي للخطوة 4.</li>
+    <li><span class="en">Work = Work + Allocation<sub>i</sub></span> و<span class="en">Finish[i] = true</span>، يعني خلص ورجّع اللي معه. وارجعي للخطوة 2.</li>
+    <li>إذا <span class="en">Finish[i] == true</span> لكل i، فالنظام <b>safe</b>.</li>
+  </ol>
+  <div class="card" style="margin-top:16px"><h3>متى ينقبل الطلب (Request)؟</h3><ul>
+    <li>الطلب <b>≤ Need</b> حق الـ process. ما يطلب أكثر من اللي أعلنه.</li>
+    <li>الطلب <b>≤ Available</b>، يعني لازم يكون متوفر.</li>
+    <li>وبعدها نفترض إننا أعطيناه، ونشغّل الـ Safety algorithm. إذا طلع safe نعطيه، وإذا لا ينتظر.</li>
+  </ul>
+  <div class="req" id="b8req"></div>
+  <div id="b8reqOut"></div></div>
+
+  <h3 style="margin:28px 0 10px">مثال المانول محلول</h3>
+  <div class="scroll"><table class="t vecs"><thead><tr><th>Process</th><th>Allocation (A B C D)</th><th>Max</th><th>Need = Max − Alloc</th></tr></thead><tbody>
+    <tr><td>P1</td><td>1 2 2 1</td><td>3 3 2 2</td><td>2 1 0 1</td></tr>
+    <tr><td>P2</td><td>1 0 3 3</td><td>1 2 3 4</td><td>0 2 0 1</td></tr>
+    <tr><td>P3</td><td>1 2 1 0</td><td>1 3 5 0</td><td>0 1 4 0</td></tr>
+  </tbody></table></div>
+  <div class="scroll" style="margin-top:12px"><table class="t vecs"><thead><tr><th>الخطوة</th><th>Work قبل</th><th>Need</th><th>Need ≤ Work؟</th><th>Work بعد = Work + Alloc</th></tr></thead><tbody>
+    <tr><td>P1</td><td>3 1 1 2</td><td>2 1 0 1</td><td>نعم</td><td>4 3 3 3</td></tr>
+    <tr><td>P2</td><td>4 3 3 3</td><td>0 2 0 1</td><td>نعم</td><td>5 3 6 6</td></tr>
+    <tr><td>P3</td><td>5 3 6 6</td><td>0 1 4 0</td><td>نعم</td><td>6 5 7 6</td></tr>
+  </tbody></table></div>
+  <p class="seen">Safe sequence: <b class="en">P1 → P2 → P3</b>. تحقق سريع: الـ Work في النهاية <span class="en">6 5 7 6</span> = <span class="en">Total resources</span>، وهذا لازم يصير دايماً إذا كل الـ processes خلصت.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>كود المانول سطر سطر</h2>
+  <p class="lead">اضغطي على الأجزاء اللي تحتها خط. الكود يدور على الـ processes بالترتيب، <b>n مرات</b>، وكل ما لقى واحد يقدر يخلص يضيفه للـ sequence.</p>
+  <div class="cgrid">
+    <div class="code" id="c8Box"></div>
+    <div class="exp" id="c8exp"><h3>اختاري جزء من الكود</h3><p>اضغطي على أي جزء تحته خط برتقالي.</p></div>
+  </div>
+  <p class="seen" style="margin-bottom:4px">مخرجات الكود (شغّلته على Java فعلياً):</p>
+  <div class="out">The SAFE Sequence is as follows
+ P1 -> P3 -> P4 -> P0 -> P2</div>
+  <div class="warn"><b>ملاحظتين على كود المانول:</b><br>1. في بيانات الكود P3 عنده <span class="en">Alloc B = 3</span> و<span class="en">Max B = 1</span>، فيطلع <span class="en">Need = −2</span>. هذا خطأ في بيانات المثال، لأن الـ Allocation ما يصير أكبر من الـ Max. الكود يشتغل عادي لأن السالب دايماً ≤ Work.<br>2. الكود <b>ما يتحقق إذا النظام unsafe</b>. لو ما خلصت كل الـ processes، المصفوفة <span class="en">ans</span> يبقى فيها أصفار، فيطبع مثلاً <span class="en">P0 -> P0</span> كأنه safe.</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>تدريب بنفس شكل الاختبار</h2>
+  <p class="lead">تبويب <b>حسابات</b>: احسبي Need واكتبي الـ safe sequence.</p>
+  <div class="score"><span>نتيجتك</span><span class="big" id="p8sc">0 / 0</span><span id="p8scd" style="color:var(--mut);font-weight:400"></span><button id="p8rst" style="margin-inline-start:auto">ابدئي من جديد</button></div>
+  <div class="tabs" id="p8tabs"></div>
+  <div id="p8pane"></div>
+</div></section>
+</main>
+
+<main id="lab9" hidden>
+<style>
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+.modes button.sel{background:var(--co);border-color:var(--co);color:#fff}
+.mem{display:grid;gap:10px;margin-top:16px;direction:ltr}
+.blk{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center}
+.blk .nm{font:700 15px "JetBrains Mono";text-align:right}
+.blk .nm small{display:block;font-weight:400;color:var(--mut)}
+.blk .bar{display:flex;height:46px;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:repeating-linear-gradient(45deg,var(--zone) 0 8px,transparent 8px 16px);transition:border-color .2s}
+.blk .bar div{flex:none;display:grid;place-items:center;color:#fff;font:700 13px "JetBrains Mono";border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden;animation:grow .35s ease-out;transform-origin:left}
+.blk .bar .left{flex:1 1 auto!important;background:transparent;color:var(--mut);border:0;animation:none;font-weight:600}
+.blk.cand .bar{border-color:var(--amb)}
+.blk.pick .bar{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 30%,transparent)}
+.queue{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;direction:ltr;justify-content:flex-end}
+.queue span{font:700 14px "JetBrains Mono";padding:7px 12px;border-radius:8px;color:#fff}
+.queue span.done{opacity:.35}
+.queue span.na{background:var(--bad)!important;opacity:1;text-decoration:line-through}
+.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.ed label{display:block;font-weight:600;margin-bottom:6px}
+.ed input{width:100%;font:600 16px "JetBrains Mono";padding:10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);direction:ltr}
+.cmp3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.cmp3 div{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.cmp3 h3{font-size:17px}
+.cmp3 p{margin:6px 0 0;font-family:"JetBrains Mono";direction:ltr;text-align:right;font-size:15px}
+</style>
+
+<header class="wrap hero">
+  <h1>Lab 9: <span class="en">First / Best / Worst Fit</span></h1>
+  <p class="lead">كل process يبي مكان في الذاكرة. اختاري الطريقة، واضغطي "خطوة"، وشوفي أي <span class="en">block</span> يختار. الـ blocks اللي حدها <b style="color:var(--amb)">برتقالي</b> كلها تكفيه، واللي حده <b style="color:var(--ok)">أخضر</b> هو اللي انختار.</p>
+  <div class="ed">
+    <div><label for="m9b">أحجام الـ Memory blocks</label><input id="m9b" value="100, 500, 200, 300, 600"></div>
+    <div><label for="m9p">أحجام الـ Processes</label><input id="m9p" value="212, 417, 112, 426"></div>
+  </div>
+  <div class="ctrls">
+    <div class="modes" id="m9modes"><button data-m="first">First Fit</button><button data-m="best" class="sel">Best Fit</button><button data-m="worst">Worst Fit</button></div>
+    <button id="m9man">مثال المانول</button><button id="m9rnd">مثال عشوائي</button>
+  </div>
+  <div class="ctrls"><button class="pri" id="m9step">خطوة</button><button id="m9all">حل كامل</button><button id="m9rst">إعادة</button></div>
+  <div class="queue" id="m9q"></div>
+  <div class="mem" id="m9mem"></div>
+  <div class="why" id="m9why">اضغطي <b>خطوة</b>.</div>
+  <div class="scroll" style="margin-top:16px"><table class="t"><thead><tr><th>Process No.</th><th>Process Size</th><th>Block no.</th></tr></thead><tbody id="m9res"></tbody></table></div>
+  <div class="cmp3" id="m9cmp" hidden></div>
+</header>
+
+<section><div class="wrap">
+  <h2>المفاهيم</h2>
+  <div class="g2">
+    <div class="card"><h3>المصطلحات</h3><ul>
+      <li><b class="en">Hole</b>: block من الذاكرة الفاضية. الـ holes بأحجام مختلفة ومتوزعة في الذاكرة.</li>
+      <li>لما يوصل process، نعطيه من <b>hole كبير كفاية</b>.</li>
+      <li>نظام التشغيل يتابع: <span class="en">allocated partitions</span> و<span class="en">free partitions (holes)</span>.</li>
+      <li><b class="en">Fixed Partitioning</b>: الذاكرة مقسمة لأجزاء ثابتة الحجم، ونظام التشغيل في أقل العناوين. و<b>عدد الـ partitions = degree of multiprogramming</b>.</li>
+    </ul></div>
+    <div class="card"><h3>Fragmentation (التجزئة)</h3><ul>
+      <li><b class="en">Internal fragmentation</b>: process ماخذ partition أكبر من حاجته، فالباقي <b>داخل</b> الـ partition يضيع.</li>
+      <li><b class="en">External fragmentation</b> (حسب المانول في fixed partitioning): partition كاملة ما أحد يستخدمها.</li>
+      <li><b class="en">External fragmentation في variable partitioning</b>: مجموع المساحة الفاضية يكفي الطلب، لكنها <b>مو متصلة (not contiguous)</b>.</li>
+    </ul></div>
+  </div>
+  <div class="scroll" style="margin-top:18px"><table class="t"><thead><tr><th>الطريقة</th><th>تختار</th><th>تدور في</th></tr></thead><tbody>
+    <tr><td>First Fit</td><td>أول block يكفي</td><td>توقف أول ما تلقى</td></tr>
+    <tr><td>Best Fit</td><td>أصغر block يكفي (أقرب حجم للـ process)</td><td>كل القائمة</td></tr>
+    <tr><td>Worst Fit</td><td>أكبر block يكفي</td><td>كل القائمة</td></tr>
+  </tbody></table></div>
+  <p class="key">مثال المانول يوضح <span class="en">external fragmentation</span>: في Worst Fit، الـ process رقم 4 (426) ما ينحط، مع إن مجموع الفاضي <span class="en">100 + 83 + 200 + 300 + 276 = 959</span>، لأن ولا block لحاله يكفي.</p>
+
+  <h3 style="margin:28px 0 10px">مثال المانول محلول</h3>
+  <p class="seen">Blocks: <span class="en">100, 500, 200, 300, 600</span> · Processes: <span class="en">212, 417, 112, 426</span></p>
+  <div class="scroll"><table class="t"><thead><tr><th>Process</th><th>Size</th><th>First Fit</th><th>Best Fit</th><th>Worst Fit</th></tr></thead><tbody>
+    <tr><td>1</td><td>212</td><td>2 (500 → 288)</td><td>4 (300 → 88)</td><td>5 (600 → 388)</td></tr>
+    <tr><td>2</td><td>417</td><td>5 (600 → 183)</td><td>2 (500 → 83)</td><td>2 (500 → 83)</td></tr>
+    <tr><td>3</td><td>112</td><td>2 (288 → 176)</td><td>3 (200 → 88)</td><td>5 (388 → 276)</td></tr>
+    <tr><td>4</td><td>426</td><td>Not Allocated</td><td>5 (600 → 174)</td><td>Not Allocated</td></tr>
+  </tbody></table></div>
+  <p class="seen">نتائج Best وWorst هي نفس المكتوب في المانول. وFirst Fit المانول ما عطانا كوده، فكتبته بنفس النمط وشغّلت الثلاثة على Java فعلياً. وانتبهي: الكود <b>يصغّر حجم الـ block</b> بعد كل تخصيص، فممكن أكثر من process ياخذون نفس الـ block.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>الكود سطر سطر</h2>
+  <p class="lead">الثلاثة نفس الكود تقريباً، والفرق في <b>سطر الاختيار</b> بس. بدّلي بينهم واضغطي على الأجزاء اللي تحتها خط.</p>
+  <div class="modes" id="c9modes" style="margin-bottom:14px"><button data-m="first">First Fit</button><button data-m="best" class="sel">Best Fit</button><button data-m="worst">Worst Fit</button></div>
+  <div class="cgrid">
+    <div class="code" id="c9Box"></div>
+    <div class="exp" id="c9exp"><h3>اختاري جزء من الكود</h3><p>اضغطي على أي جزء تحته خط برتقالي.</p></div>
+  </div>
+  <div class="warn"><b>انتبهي:</b> المانول كاتب في الـ Algorithm "<span class="en">min(...) &gt; processSize</span>"، بس الكود يستخدم <span class="en">&gt;=</span>. والصحيح <b>&gt;=</b>، لأن الـ block اللي حجمه يساوي حجم الـ process بالضبط يكفيه.</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>تدريب بنفس شكل الاختبار</h2>
+  <p class="lead">تبويب <b>حسابات</b>: كل مرة طريقة ومسألة جديدة.</p>
+  <div class="score"><span>نتيجتك</span><span class="big" id="p9sc">0 / 0</span><span id="p9scd" style="color:var(--mut);font-weight:400"></span><button id="p9rst" style="margin-inline-start:auto">ابدئي من جديد</button></div>
+  <div class="tabs" id="p9tabs"></div>
+  <div id="p9pane"></div>
+</div></section>
+</main>
+
+<footer class="wrap" style="padding:30px 20px 50px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)">مصدر المحتوى: CS226 Lab Manual وسلايدات الدكتورة لكل لاب. كل اللابات من 5 إلى 9.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---------- simulator ---------- */
+const T=['Running','4','3','2','1','Dead'];
+let ev,done,pos,timer,seen=new Set(),cur=[];
+function lineTxt(t,k){const n='Thread-'+t;return T[k]==='Running'||T[k]==='Dead'?`Thread: ${n}, State: ${T[k]}`:`Thread: ${n}, ${T[k]}`}
+function bars(id,n,k){$(id).innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}
+function badge(id,s){const b=$(id);b.textContent=s;b.className='badge b-'+(s==='—'?'NEW':s)}
+function reset(){clearInterval(timer);timer=null;pos={m:0,1:0,2:0};cur=[];
+  $('con').innerHTML='<div style="color:#7d88a8">run:</div>';badge('s1','—');badge('s2','—');$('mst').textContent='main()';
+  bars('pm',4,0);bars('p1',6,0);bars('p2',6,0);$('run').disabled=false;$('step').disabled=false}
+function print(txt,cls){const d=document.createElement('div');d.textContent=txt;d.className=cls+' new';$('con').appendChild(d);$('con').scrollTop=1e5}
+function step(){
+  const el=[];if(pos.m<4)el.push('m');if(pos.m>=3&&pos[1]<6)el.push(1);if(pos.m>=4&&pos[2]<6)el.push(2);
+  if(!el.length)return false;
+  const w=el.includes('m')&&pos.m<2?'m':el[Math.floor(Math.random()*el.length)];
+  if(w==='m'){const k=pos.m++;bars('pm',4,pos.m);
+    if(k<2){print(`Thread: Thread-${k+1}, State: New`,'t'+(k+1));badge('s'+(k+1),'NEW');$('mst').textContent=`new RunnableDemo("Thread-${k+1}")`}
+    else{badge('s'+(k-1),'RUNNABLE');$('mst').textContent=`thread${k-1}.start()`}}
+  else{const k=pos[w]++;cur.push(w+''+k);print(lineTxt(w,k),'t'+w);bars('p'+w,6,pos[w]);if(pos[w]===6)badge('s'+w,'TERMINATED')}
+  if(pos.m===4&&pos[1]===6&&pos[2]===6){print('BUILD SUCCESSFUL (total time: 0 seconds)','ok');$('mst').textContent='main() finished';
+    seen.add(cur.join());$('seen').textContent=`شغّلتيه ${runs} مرة، وطلع لك ${seen.size} ترتيب مختلف للمخرجات.`;clearInterval(timer);timer=null;return false}
+  return true}
+let runs=0;
+const fin=()=>pos.m===4&&pos[1]===6&&pos[2]===6;
+$('run').onclick=()=>{if(timer)return;if(fin())reset();if(pos.m===0)runs++;const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;if(fast){while(step());}else timer=setInterval(()=>{if(!step()){clearInterval(timer);timer=null}},260)};
+$('step').onclick=()=>{if(fin())reset();if(pos.m===0)runs++;clearInterval(timer);timer=null;step()};
+$('reset').onclick=reset;reset();
+
+/* ---------- states ---------- */
+const ST=[
+ ['NEW','A thread that has not begun execution.','انخلق الـ object بـ <span class="en">new Thread(task)</span>، لكن <span class="en">start()</span> ما انستدعت للحين.'],
+ ['RUNNABLE','A thread that either is currently executing or will execute when it gains access to the CPU.','بعد <span class="en">start()</span>. يا إنه ينفّذ الحين، يا إنه جاهز وينتظر دوره على الـ CPU. الحالتين لهم نفس الاسم.'],
+ ['BLOCKED','A thread that has suspended execution because it is waiting to acquire a lock.','موقّف لأنه ينتظر <b>lock</b>، يعني يبي يدخل جزء من الكود ماسكه thread ثاني.'],
+ ['WAITING','Suspended, waiting for some action to occur — non-timeout wait() or join().','ينتظر حدث <b>بدون وقت محدد</b>: <span class="en">wait()</span> أو <span class="en">join()</span> بدون timeout.'],
+ ['TIMED_WAITING','Suspended for a specified period of time, e.g. sleep(); also timeout wait() / join().','ينتظر <b>مدة محددة</b>: <span class="en">sleep()</span>، أو <span class="en">wait()</span>/<span class="en">join()</span> مع timeout.'],
+ ['TERMINATED','A thread that has completed execution.','خلّص شغله، يعني <span class="en">run()</span> انتهت. في كود اللاب ينطبع لها "Dead".']];
+$('stBtns').innerHTML=ST.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('');
+function showSt(i){[...$('stBtns').children].forEach((b,j)=>b.classList.toggle('sel',i===j));const s=ST[i];
+ $('stBox').innerHTML=`<b>${s[0]}</b><p class="en" style="text-align:left;margin:6px 0;font-family:Inter,sans-serif">${s[1]}</p><p style="margin:0">${s[2]}</p>`}
+$('stBtns').onclick=e=>{const b=e.target.closest('button');if(b)showSt(+b.dataset.i)};showSt(0);
+
+/* ---------- code walkthrough ---------- */
+const H={
+ pkg:['package lab.pkg5;','اسم الـ package اللي يسويه NetBeans للمشروع. ما له علاقة بالـ threads.'],
+ main:['public static void main(String args[])','نقطة البداية. كل هذا يشتغل في <b>main thread</b>. والـ threads الجديدة تتولّد منه.'],
+ newDemo:['new RunnableDemo("Thread-1")','ننشئ object من الـ task ونعطيه اسم. هنا ينفّذ الـ <b>constructor</b> مباشرة، فينطبع "State: New". لاحظي إنه task عادي للحين، مو thread.'],
+ newThread:['new Thread(runnableDemo1)','نغلّف الـ task بـ object من كلاس <b>Thread</b>. هذي الخطوة 2، والحالة الحين <b>NEW</b>.'],
+ start:['thread1.start()','الخطوة 3: تبدأ thread جديد، فتصير حالته <b>RUNNABLE</b>، والنظام يستدعي <span class="en">run()</span> بنفسه. ومن هنا يبدأ التداخل وما نقدر نتوقع الترتيب.'],
+ impl:['implements Runnable','الخطوة 1: الكلاس <b>ينفّذ interface</b> اسمها Runnable. ننتبه إنها <b>implements</b> مو extends، لأن Runnable interface.'],
+ field:['private String threadName;','متغير يحفظ اسم الـ thread عشان نطبعه.'],
+ ctor:['RunnableDemo(String name)','الـ <b>constructor</b>: يحفظ الاسم ويطبع "State: New". ينفّذ في main thread وقت <span class="en">new</span>.'],
+ run:['public void run()','<b>الدالة الوحيدة</b> في Runnable. فيها الشغل اللي ينفّذه الـ thread، ونهايتها تعني نهاية الـ thread. لازم تكون <b>public void run()</b> بالضبط وبحرف r صغير.'],
+ loop:['for(int i = 4; i > 0; i--)','يعد تنازلياً 4، 3، 2، 1. الشرط <b>i &gt; 0</b>، فالصفر ما ينطبع. فكل thread يطبع <b>4 أرقام</b>.'],
+ dead:['"State: Dead"','آخر سطر في <span class="en">run()</span>. بعده الـ thread يصير <b>TERMINATED</b>.']
+};
+const L=[
+ '<span class="hot" data-k="pkg"><span class="kw">package</span> lab.pkg5;</span>',
+ '<span class="kw">public class</span> <span class="ty">Lab5</span> {',
+ '  <span class="hot" data-k="main"><span class="kw">public static void</span> main(String args[])</span> {',
+ '    <span class="ty">RunnableDemo</span> runnableDemo1 = <span class="hot" data-k="newDemo"><span class="kw">new</span> RunnableDemo(<span class="s">"Thread-1"</span>)</span>;',
+ '    <span class="ty">RunnableDemo</span> runnableDemo2 = <span class="kw">new</span> RunnableDemo(<span class="s">"Thread-2"</span>);',
+ '    <span class="ty">Thread</span> thread1 = <span class="hot" data-k="newThread"><span class="kw">new</span> Thread(runnableDemo1)</span>;',
+ '    <span class="ty">Thread</span> thread2 = <span class="kw">new</span> Thread(runnableDemo2);',
+ '    <span class="hot" data-k="start">thread1.start()</span>;',
+ '    thread2.start();',
+ '  }',
+ '}',
+ '',
+ '<span class="kw">class</span> <span class="ty">RunnableDemo</span> <span class="hot" data-k="impl"><span class="kw">implements</span> Runnable</span> {',
+ '  <span class="hot" data-k="field"><span class="kw">private</span> String threadName;</span>',
+ '  <span class="hot" data-k="ctor">RunnableDemo(String name)</span> {',
+ '    threadName = name;',
+ '    System.out.println(<span class="s">"Thread: "</span> + threadName + <span class="s">", "</span> + <span class="s">"State: New"</span>);',
+ '  }',
+ '  <span class="hot" data-k="run"><span class="kw">public void</span> run()</span> {',
+ '    System.out.println(<span class="s">"Thread: "</span> + threadName + <span class="s">", "</span> + <span class="s">"State: Running"</span>);',
+ '    <span class="hot" data-k="loop"><span class="kw">for</span>(<span class="kw">int</span> i = 4; i &gt; 0; i--)</span> {',
+ '      System.out.println(<span class="s">"Thread: "</span> + threadName + <span class="s">", "</span> + i);',
+ '    }',
+ '    System.out.println(<span class="s">"Thread: "</span> + threadName + <span class="s">", "</span> + <span class="hot" data-k="dead"><span class="s">"State: Dead"</span></span>);',
+ '  }',
+ '}'];
+$('codeBox').innerHTML=L.map(l=>`<div>${l||' '}</div>`).join('');
+$('codeBox').onclick=e=>{const h=e.target.closest('.hot');if(!h)return;document.querySelectorAll('.hot.act').forEach(x=>x.classList.remove('act'));h.classList.add('act');
+ const [t,d]=H[h.dataset.k];const x=$('exp');x.innerHTML='';const h3=document.createElement('h3');h3.textContent=t;const p=document.createElement('p');p.innerHTML=d;x.append(h3,p)};
+
+/* ---------- practice ---------- */
+const MCQ=[
+ {q:'Which of the following is the smallest unit of dispatchable code?',o:['Process','Program','Thread','Kernel'],a:2,e:'من السلايد حرفياً: <span class="en">The thread is the smallest unit of dispatchable code.</span>'},
+ {q:'A thread that has called sleep() is in which state?',o:['TIMED_WAITING','WAITING','BLOCKED','NEW'],a:0,e:'<span class="en">sleep()</span> لها مدة محددة، فالحالة <b>TIMED_WAITING</b>. أما WAITING فتكون مع <span class="en">wait()</span>/<span class="en">join()</span> بدون timeout.'},
+ {q:'Which statement about threads compared to processes is TRUE?',o:['Threads require their own separate address space','Context switching between threads is costly','Threads share the same address space of the process','Inter-process communication is inexpensive'],a:2,e:'الـ threads <b>lightweight</b> وتتشارك <b>نفس address space</b> حق الـ process. الخيارات الباقية كلها صفات الـ process.'},
+ {q:'To implement the Runnable interface, a class needs to implement only one method. Which one?',o:['start()','main()','sleep()','run()'],a:3,e:'Runnable فيها دالة وحدة: <b>public void run()</b>. أما <span class="en">start()</span> فهي في كلاس Thread.'},
+ {q:'After executing  Thread t = new Thread(task);  but before calling t.start(), the thread is in state:',o:['RUNNABLE','NEW','WAITING','TERMINATED'],a:1,e:'انخلق وما بدأ، فهو <b>NEW</b>.'},
+ {q:'A thread waiting to acquire a lock is in which state?',o:['WAITING','TIMED_WAITING','BLOCKED','RUNNABLE'],a:2,e:'الانتظار على <b>lock</b> بالذات اسمه <b>BLOCKED</b>.'},
+ {q:'Java defines two ways to create user-defined threads. They are:',o:['Implementing Runnable and extending Thread','Extending Runnable and implementing Thread','Implementing Process and extending Thread','Calling run() and calling main()'],a:0,e:'<b>implements Runnable</b> (لأنها interface) أو <b>extends Thread</b> (لأنه class).'},
+ {q:'Multithreading is a specialized form of:',o:['Multiprocessing','Multitasking','Virtualization','Paging'],a:1,e:'من السلايد: <span class="en">Multithreading is a specialized form of multitasking.</span>'},
+];
+const FILL=[
+ {pre:'class RunnableDemo ',post:' Runnable {',a:['implements'],e:'Runnable <b>interface</b>، فنستخدم <b>implements</b> مو extends.'},
+ {pre:'public void ',post:'() {',a:['run'],e:'الدالة اللي تنفّذ شغل الـ thread هي <b>run</b>.'},
+ {pre:'Thread thread1 = new ',post:'(runnableDemo1);',a:['Thread'],e:'نغلّف الـ task بكلاس <b>Thread</b>، بحرف T كبير.'},
+ {pre:'thread1.',post:'();',a:['start'],e:'<b>start()</b> هي اللي تبدأ الـ thread الجديد وتستدعي run().'},
+ {pre:'for(int i = 4; i ',post:' 0; i--)',a:['>'],e:'عشان ينطبع 4، 3، 2، 1 بدون الصفر، الشرط <b>i &gt; 0</b>.'},
+ {pre:'RunnableDemo(String name) { threadName = ',post:'; }',a:['name'],e:'نحفظ الـ parameter <b>name</b> في الـ field.'},
+ {pre:'class Worker ',post:' Thread {',a:['extends'],e:'الطريقة الثانية: Thread <b>class</b>، فنستخدم <b>extends</b>.'},
+];
+const OUT=[
+ {t:'Thread: Thread-1, State: New\nThread: Thread-2, State: New\nThread: Thread-2, State: Running\nThread: Thread-2, 4\nThread: Thread-2, 3\nThread: Thread-2, 2\nThread: Thread-2, 1\nThread: Thread-2, State: Dead\nThread: Thread-1, State: Running\n...',a:0,e:'<b>ممكن.</b> هذا أول output في السلايد: Thread-2 خلّص كامل قبل لا يبدأ Thread-1، والتداخل مسموح.'},
+ {t:'Thread: Thread-1, State: New\nThread: Thread-1, State: Running\nThread: Thread-2, State: New\n...',a:1,e:'<b>مستحيل.</b> السطرين New يطلعون دايماً أول، لأن الـ constructors تنفّذ داخل main() قبل أي start().'},
+ {t:'...\nThread: Thread-1, State: Running\nThread: Thread-1, 3\nThread: Thread-1, 4\n...',a:1,e:'<b>مستحيل.</b> داخل الـ thread الواحد الترتيب ثابت: 4 ثم 3 ثم 2 ثم 1.'},
+ {t:'Thread: Thread-2, State: New\nThread: Thread-1, State: New\n...',a:1,e:'<b>مستحيل.</b> runnableDemo1 ينخلق قبل runnableDemo2 في main()، فـ Thread-1 New يطلع أول دايماً.'},
+ {t:'...\nThread: Thread-2, 2\nThread: Thread-1, 4\nThread: Thread-1, 3\nThread: Thread-1, 2\nThread: Thread-2, 1\nThread: Thread-2, State: Dead\nThread: Thread-1, 1\nThread: Thread-1, State: Dead',a:0,e:'<b>ممكن.</b> هذا جزء من ثالث output في السلايد. الـ threads تتداخل، وكل واحد محافظ على ترتيبه.'},
+];
+const ERR=[
+ {code:'class Task implements Runnable {\n  public void start() {\n    System.out.println("Hi");\n  }\n}',o:['No error','Compile error: Task does not override run()','Runtime error only','Compile error: start() must be static'],a:1,e:'أي كلاس يسوي implements Runnable <b>لازم</b> يكتب <span class="en">run()</span>. هنا كتب start() بدالها، فيطلع compile error.'},
+ {code:'RunnableDemo r = new RunnableDemo("T");\nr.start();',o:['Prints "State: Running"','Compile error: cannot find symbol start()','Creates a new thread','No output'],a:1,e:'<span class="en">RunnableDemo</span> ما فيها start()، لأنها Runnable مو Thread. الصحيح: <span class="en">new Thread(r).start();</span>'},
+ {code:'class Task extends Runnable {\n  public void run() { }\n}',o:['No error','Runtime error','Compile error: Runnable is an interface, use implements','Compile error: run() must be private'],a:2,e:'Runnable <b>interface</b>، والكلاس ما يقدر يسوي extends لـ interface. لازم <b>implements</b>.'},
+ {code:'class Task implements Runnable {\n  public void Run() {\n    System.out.println("Hi");\n  }\n}',o:['Compile error: run() not implemented (Run ≠ run)','No error','Prints Hi twice','Runtime error'],a:0,e:'Java حساسة لحالة الأحرف (<b>case-sensitive</b>)، فـ <span class="en">Run</span> غير <span class="en">run</span>، والكلاس كذا ما نفّذ run().'},
+];
+let ans={};try{ans=JSON.parse(localStorage.getItem('os5')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('os5',JSON.stringify(ans))}catch(e){}score()}
+function score(){const tot=MCQ.length+FILL.length+OUT.length+ERR.length;const v=Object.values(ans);const ok=v.filter(x=>x).length;$('sc').textContent=`${ok} / ${tot}`;$('scd').textContent=`جاوبتي ${v.length} من ${tot}`}
+const TABS=[['mcq','اختياري'],['fill','املئي الفراغ'],['out','توقعي الـ Output'],['err','وين الخطأ']];
+let tab='mcq';
+function opts(id,list,a,isAr){return `<div class="opts" data-q="${id}" data-a="${a}">${list.map((o,i)=>`<button class="${isAr?'ar':''}" data-i="${i}">${isAr?o:String.fromCharCode(97+i)+') '+o.replace(/</g,'&lt;')}</button>`).join('')}</div>`}
+function render(){
+ $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'sel':''}">${n}</button>`).join('');
+ let h='';
+ if(tab==='mcq')h=MCQ.map((q,i)=>`<div class="q"><p class="qt">Q${i+1}. ${q.q}</p>${opts('m'+i,q.o,q.a)}<div class="fb" id="fbm${i}"></div></div>`).join('');
+ if(tab==='fill')h=`<p class="lead">اكتبي الكلمة الناقصة بالضبط، وانتبهي لحالة الأحرف، ثم اضغطي تحقق.</p>`+FILL.map((q,i)=>`<div class="q"><div class="out">${q.pre.replace(/</g,'&lt;')}<input class="blank" id="bf${i}" aria-label="blank ${i+1}" autocomplete="off" spellcheck="false">${q.post.replace(/</g,'&lt;')}</div><div class="row2"><button data-f="${i}">تحقق</button></div><div class="fb" id="fbf${i}"></div></div>`).join('');
+ if(tab==='out')h=`<p class="lead">الكود هو Activity 2 نفسه. هل هذا الـ output <b>ممكن</b> يطلع، ولا <b>مستحيل</b>؟</p>`+OUT.map((q,i)=>`<div class="q"><p class="qa">Output ${i+1}</p><div class="out">${q.t}</div>${opts('o'+i,['ممكن','مستحيل'],q.a,true)}<div class="fb" id="fbo${i}"></div></div>`).join('');
+ if(tab==='err')h=`<p class="lead">وش النتيجة لما نحاول نشغّل الكود؟</p>`+ERR.map((q,i)=>`<div class="q"><div class="out">${q.code.replace(/</g,'&lt;')}</div>${opts('e'+i,q.o,q.a)}<div class="fb" id="fbe${i}"></div></div>`).join('');
+ $('pane').innerHTML=h;restore()}
+function exp(kind,i){return ({m:MCQ,o:OUT,e:ERR,f:FILL})[kind][i].e}
+function mark(id,chosen){const box=document.querySelector(`.opts[data-q="${id}"]`);if(!box)return;const a=+box.dataset.a;
+ [...box.children].forEach((b,j)=>{b.classList.toggle('right',j===a);b.classList.toggle('wrong',j===chosen&&j!==a)});
+ const fb=$('fb'+id);fb.innerHTML=(chosen===a?'<b class="y">صح. </b>':'<b class="n">غلط. </b>')+exp(id[0],+id.slice(1));fb.classList.add('show')}
+function restore(){for(const [k,v] of Object.entries(ans)){if(k[0]==='f'){const i=+k.slice(1),inp=$('bf'+i);if(!inp)continue;inp.value=FILL[i].a[0];inp.className='blank '+(v?'right':'wrong');if(!v)inp.value='';showF(i,v)}else{const c=ansC[k];if(c!=null)mark(k,c)}}}
+let ansC={};try{ansC=JSON.parse(localStorage.getItem('os5c')||'{}')}catch(e){}
+function showF(i,ok){const fb=$('fbf'+i);fb.innerHTML=(ok?'<b class="y">صح. </b>':`<b class="n">غلط. </b>الجواب: <span class="en">${FILL[i].a[0].replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>. `)+FILL[i].e;fb.classList.add('show')}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
+$('pane').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.f!=null){const i=+b.dataset.f,inp=$('bf'+i),v=inp.value.trim();if(!v)return;const ok=FILL[i].a.includes(v);ans['f'+i]=ok;inp.className='blank '+(ok?'right':'wrong');showF(i,ok);save();return}
+ const box=b.closest('.opts');if(!box)return;const id=box.dataset.q;if(id in ans)return;const c=+b.dataset.i;ans[id]=c===+box.dataset.a;ansC[id]=c;try{localStorage.setItem('os5c',JSON.stringify(ansC))}catch(e){}mark(id,c);save()};
+$('pane').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('blank')){const i=e.target.id.slice(2);document.querySelector(`[data-f="${i}"]`).click()}});
+$('rst').onclick=()=>{ans={};ansC={};try{localStorage.removeItem('os5');localStorage.removeItem('os5c')}catch(e){}render();score()};
+render();score();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/* ---------- router ---------- */
+const LABS=['lab5','lab6','lab7','lab8','lab9'];
+function route(){const h=location.hash.slice(1);if(h&&!LABS.includes(h))return;const cur=LABS.includes(h)?h:'lab5';
+ LABS.forEach(l=>$(l).hidden=l!==cur);document.querySelectorAll('#nav a[data-l]').forEach(a=>a.classList.toggle('on',a.dataset.l===cur));if(h)scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+
+/* ---------- FCFS engine ---------- */
+const COL=['#1240e0','#e6261f','#00a05a','#b86e00','#7b3fe4','#0a8fa8','#c2185b','#5d6b00'];
+function fcfs(ps){const o=ps.map((p,i)=>({...p,i})).sort((a,b)=>a.at-b.at||a.i-b.i);let t=0;const seg=[],why=[],res={};
+ o.forEach((p,k)=>{if(p.at>t){seg.push({idle:1,s:t,e:p.at});why.push(`الـ CPU <b>فاضي</b> من ${t} إلى ${p.at}، لأن ما فيه process وصل للحين.`);t=p.at}
+  const rest=o.slice(k+1).filter(q=>q.at<=t).map(q=>q.n);
+  const s=t,e=t+p.bt;seg.push({p:p.n,c:COL[p.i%COL.length],s,e});
+  why.push(`عند <b>t = ${s}</b>: ${k===0?'أول واحد وصل':'أقدم واحد وصل من الباقين'} هو <b>${p.n}</b> (AT = ${p.at})${rest.length?`، وكان ينتظر معه ${rest.join('، ')}`:''}. يشتغل كامل لأن FCFS non-preemptive: من ${s} إلى ${e}، فـ CT = ${e}.`);
+  res[p.n]={...p,ct:e,tat:e-p.at,wt:e-p.at-p.bt};t=e});
+ return{seg,why,res,order:o}}
+let P=[{n:'P1',at:4,bt:5},{n:'P2',at:0,bt:7},{n:'P3',at:2,bt:9}],shown=0,S;
+function drawIn(){$('g6in').innerHTML=P.map((p,i)=>`<tr><td><b>${esc(p.n)}</b></td><td><input inputmode="numeric" data-i="${i}" data-f="at" value="${p.at}" aria-label="${esc(p.n)} arrival"></td><td><input inputmode="numeric" data-i="${i}" data-f="bt" value="${p.bt}" aria-label="${esc(p.n)} burst"></td><td>${P.length>1?`<button class="x" data-del="${i}" aria-label="حذف ${esc(p.n)}">✕</button>`:''}</td></tr>`).join('')}
+function rename(){P.forEach((p,i)=>p.n='P'+(i+1))}
+function recompute(){S=fcfs(P);shown=0;drawG()}
+function frac(arr,key){const v=arr.map(r=>r[key]);const sum=v.reduce((a,b)=>a+b,0);return{f:`(${v.join(' + ')}) / ${v.length} = ${sum} / ${v.length}`,a:(Math.round(sum/v.length*100)/100).toFixed(2)}}
+function drawG(){const segs=S.seg.slice(0,shown),T=S.seg.length?S.seg[S.seg.length-1].e:1;
+ $('g6bar').innerHTML=segs.map(g=>`<div class="${g.idle?'idle':''}" style="width:${(g.e-g.s)/T*100}%;${g.idle?'':'background:'+g.c}">${g.idle?'idle':esc(g.p)}</div>`).join('');
+ const marks=[...new Set(segs.flatMap(g=>[g.s,g.e]))];$('g6time').innerHTML=(segs.length?marks:[]).map(m=>`<span style="left:${m/T*100}%">${m}</span>`).join('');
+ $('g6why').innerHTML=shown?S.why[shown-1]:'اضغطي <b>خطوة</b> عشان نبدأ.';
+ const done=new Set(segs.filter(g=>!g.idle).map(g=>g.p));
+ $('g6res').innerHTML=P.map(p=>{const r=S.res[p.n];return done.has(p.n)?`<tr><td>${esc(p.n)}</td><td>${r.at}</td><td>${r.bt}</td><td>${r.ct}</td><td class="f">${r.ct} − ${r.at} = ${r.tat}</td><td class="f">${r.tat} − ${r.bt} = ${r.wt}</td></tr>`:`<tr><td>${esc(p.n)}</td><td>${p.at}</td><td>${p.bt}</td><td></td><td></td><td></td></tr>`}).join('');
+ if(shown===S.seg.length&&shown){const rows=P.map(p=>S.res[p.n]),w=frac(rows,'wt'),a=frac(rows,'tat');$('g6aw').textContent=w.a;$('g6awf').textContent=w.f;$('g6at').textContent=a.a;$('g6atf').textContent=a.f}
+ else{$('g6aw').textContent='—';$('g6at').textContent='—';$('g6awf').textContent='';$('g6atf').textContent=''}}
+$('g6in').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;const v=parseInt(t.value,10);if(isNaN(v)||v<0||v>99)return;if(t.dataset.f==='bt'&&v<1)return;P[+t.dataset.i][t.dataset.f]=v;recompute()});
+$('g6in').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;P.splice(+b.dataset.del,1);rename();drawIn();recompute()});
+$('g6add').onclick=()=>{if(P.length>=8)return;P.push({n:'',at:0,bt:3});rename();drawIn();recompute()};
+$('g6man').onclick=()=>{P=[{n:'P1',at:4,bt:5},{n:'P2',at:0,bt:7},{n:'P3',at:2,bt:9}];drawIn();recompute()};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function randPs(n){return Array.from({length:n},(_,i)=>({n:'P'+(i+1),at:rnd(0,8),bt:rnd(1,9)}))}
+$('g6rnd').onclick=()=>{P=randPs(rnd(3,5));drawIn();recompute()};
+$('g6step').onclick=()=>{if(shown<S.seg.length){shown++;drawG()}};
+$('g6all').onclick=()=>{shown=S.seg.length;drawG()};
+$('g6rst').onclick=()=>{shown=0;drawG()};
+drawIn();recompute();
+
+/* ---------- code walkthrough ---------- */
+const H6={
+ wt0:['wt[0] = 0;','أول process ما ينتظر أبداً، فـ WT حقه = 0. هذا الافتراض صحيح لأن الكود يعتبر الكل واصل عند 0.'],
+ loop:['for (int i = 1; i < n; i++)','يبدأ من <b>1</b> مو 0، لأن العنصر 0 حسبناه فوق. ولو بدأ من 0 بيحاول يقرأ <span class="en">bt[-1]</span> ويطلع <span class="en">ArrayIndexOutOfBoundsException</span>.'],
+ wtf:['wt[i] = bt[i - 1] + wt[i - 1];','انتظار الـ process = انتظار اللي قبله + وقت تشغيل اللي قبله. يعني يبدأ لما يخلص اللي قبله. <b>ما فيها arrival time</b>.'],
+ tat:['tat[i] = bt[i] + wt[i];','<span class="en">TAT = BT + WT</span>، وهي نفس <span class="en">TAT = CT − AT</span> لما AT = 0.'],
+ arr:['int wt[] = new int[n], tat[] = new int[n];','ننشئ مصفوفتين بحجم n، وقيمهم الابتدائية أصفار.'],
+ call:['findWaitingTime(...) / findTurnAroundTime(...)','الترتيب مهم: نحسب <b>WT أول</b>، لأن TAT يعتمد عليه.'],
+ tot:['total_wt = total_wt + wt[i];','نجمع المجموع داخل اللوب عشان نقسمه بعدين ونطلع المتوسط.'],
+ fl:['float s = (float)total_wt / (float) n;','نحوّل لـ <b>float</b> قبل القسمة عشان ما يضيع الكسر. ونطبعه بـ <span class="en">%f</span> فيطلع 6 خانات عشرية، مثل 8.333333.'],
+ it:['int t = total_tat / n;','هنا <b>قسمة integer</b>: الكسر ينقص. مثلاً 38 / 3 = <b>12</b> مو 12.67. هذا خطأ موجود في كود المانول، وممكن يجي سؤال output عليه.'],
+ pf:['System.out.printf("... %d ...")','<span class="en">%d</span> للأعداد الصحيحة، و<span class="en">%f</span> للعشرية، و<span class="en">\\n</span> سطر جديد.'],
+ n:['int n = processes.length;','عدد الـ processes = طول المصفوفة. انتبهي: <span class="en">length</span> بدون أقواس للمصفوفات.'],
+ bt:['int burst_time[] = {10, 5, 8};','الـ burst times بالترتيب. الكود يشغّلهم بنفس الترتيب هذا.']
+};
+const L6=[
+ '<span class="kw">static void</span> findWaitingTime(<span class="kw">int</span> processes[], <span class="kw">int</span> n,',
+ '                            <span class="kw">int</span> bt[], <span class="kw">int</span> wt[]) {',
+ '    <span class="hot" data-k="wt0">wt[0] = 0;</span>',
+ '    <span class="hot" data-k="loop"><span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt; n; i++)</span> {',
+ '        <span class="hot" data-k="wtf">wt[i] = bt[i - 1] + wt[i - 1];</span>',
+ '    }',
+ '}',
+ '<span class="kw">static void</span> findTurnAroundTime(<span class="kw">int</span> processes[], <span class="kw">int</span> n,',
+ '                    <span class="kw">int</span> bt[], <span class="kw">int</span> wt[], <span class="kw">int</span> tat[]) {',
+ '    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {',
+ '        <span class="hot" data-k="tat">tat[i] = bt[i] + wt[i];</span>',
+ '    }',
+ '}',
+ '<span class="kw">static void</span> findavgTime(<span class="kw">int</span> processes[], <span class="kw">int</span> n, <span class="kw">int</span> bt[]) {',
+ '    <span class="hot" data-k="arr"><span class="kw">int</span> wt[] = <span class="kw">new int</span>[n], tat[] = <span class="kw">new int</span>[n];</span>',
+ '    <span class="kw">int</span> total_wt = 0, total_tat = 0;',
+ '    <span class="hot" data-k="call">findWaitingTime(processes, n, bt, wt);</span>',
+ '    findTurnAroundTime(processes, n, bt, wt, tat);',
+ '    System.out.printf(<span class="s">"Processes Burst time Waiting time Turn around time\\n"</span>);',
+ '    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {',
+ '        <span class="hot" data-k="tot">total_wt = total_wt + wt[i];</span>',
+ '        total_tat = total_tat + tat[i];',
+ '        <span class="hot" data-k="pf">System.out.printf(<span class="s">" %d "</span>, (i + 1));</span>',
+ '        System.out.printf(<span class="s">" %d "</span>, bt[i]);',
+ '        System.out.printf(<span class="s">" %d"</span>, wt[i]);',
+ '        System.out.printf(<span class="s">" %d\\n"</span>, tat[i]);',
+ '    }',
+ '    <span class="hot" data-k="fl"><span class="kw">float</span> s = (<span class="kw">float</span>)total_wt / (<span class="kw">float</span>) n;</span>',
+ '    <span class="hot" data-k="it"><span class="kw">int</span> t = total_tat / n;</span>',
+ '    System.out.printf(<span class="s">"Average waiting time = %f"</span>, s);',
+ '    System.out.printf(<span class="s">"\\n"</span>);',
+ '    System.out.printf(<span class="s">"Average turn around time = %d "</span>, t);',
+ '}',
+ '<span class="kw">public static void</span> main(String[] args) {',
+ '    <span class="kw">int</span> processes[] = {1, 2, 3};',
+ '    <span class="hot" data-k="n"><span class="kw">int</span> n = processes.length;</span>',
+ '    <span class="hot" data-k="bt"><span class="kw">int</span> burst_time[] = {10, 5, 8};</span>',
+ '    findavgTime(processes, n, burst_time);',
+ '}'];
+$('c6Box').innerHTML=L6.map(l=>`<div>${l||' '}</div>`).join('');
+$('c6Box').onclick=e=>{const h=e.target.closest('.hot');if(!h)return;$('c6Box').querySelectorAll('.hot.act').forEach(x=>x.classList.remove('act'));h.classList.add('act');
+ const [t,d]=H6[h.dataset.k];const x=$('c6exp');x.innerHTML='';const h3=document.createElement('h3');h3.textContent=t;const p=document.createElement('p');p.innerHTML=d;x.append(h3,p)};
+
+/* ---------- practice ---------- */
+const MCQ=[
+ {q:'FCFS scheduling is:',o:['Preemptive','Non-preemptive','Priority based','Round robin'],a:1,e:'اللي ياخذ الـ CPU يكمل لين يخلص، فهو <b>non-preemptive</b>.'},
+ {q:'In FCFS, processes are scheduled on the basis of:',o:['Shortest CPU time','Priority','Arrival time','Process ID'],a:2,e:'FCFS يرتّب حسب <b>arrival time</b> بس.'},
+ {q:'Turnaround Time is calculated as:',o:['Completion Time − Burst Time','Waiting Time − Burst Time','Completion Time − Arrival Time','Arrival Time + Burst Time'],a:2,e:'<span class="en">TAT = CT − AT</span>.'},
+ {q:'Waiting Time is calculated as:',o:['Turnaround Time − Burst Time','Completion Time − Arrival Time','Burst Time − Arrival Time','Turnaround Time + Burst Time'],a:0,e:'<span class="en">WT = TAT − BT</span>.'},
+ {q:'P1(AT=0,BT=4), P2(AT=1,BT=3), P3(AT=2,BT=1). Using FCFS, the waiting time of P3 is:',o:['5','4','7','2'],a:0,e:'Gantt: P1 من 0 إلى 4، وP2 من 4 إلى 7، وP3 من 7 إلى 8. فـ WT(P3) = 7 − 2 = <b>5</b>.'},
+ {q:'Same processes: P1(0,4), P2(1,3), P3(2,1). The average turnaround time is:',o:['5.00','4.67','6.00','5.33'],a:3,e:'CT = 4، 7، 8. وTAT = 4، 6، 6. المتوسط = 16 / 3 = <b>5.33</b>.'},
+ {q:'In the manual\'s FCFS code, the waiting time of the first process is:',o:['bt[0]','0','wt[1]','arrival[0]'],a:1,e:'<span class="en">wt[0] = 0;</span>'},
+ {q:'Completion Time is:',o:['The time a process arrives in the ready queue','The total CPU time a process needs','The time at which the process completes its execution','The time a process waits'],a:2,e:'<span class="en">Completion Time</span> هو وقت ما يخلص الـ process.'},
+];
+const FILL=[
+ {pre:'wt[0] = ',post:';',a:['0'],e:'أول process ما ينتظر.'},
+ {pre:'for (int i = ',post:'; i < n; i++) { wt[i] = bt[i - 1] + wt[i - 1]; }',a:['1'],e:'يبدأ من <b>1</b> لأنه يستخدم i − 1.'},
+ {pre:'wt[i] = bt[i - 1] + ',post:';',a:['wt[i - 1]','wt[i-1]'],e:'انتظار اللي قبله + وقت تشغيل اللي قبله.'},
+ {pre:'tat[i] = bt[i] + ',post:';',a:['wt[i]'],e:'<span class="en">TAT = BT + WT</span>.'},
+ {pre:'float s = (',post:')total_wt / (float) n;',a:['float'],e:'Cast لـ <b>float</b> عشان ما يضيع الكسر.'},
+ {pre:'int n = processes.',post:';',a:['length'],e:'طول المصفوفة: <span class="en">length</span> بدون أقواس.'},
+ {pre:'total_tat = total_tat + ',post:';',a:['tat[i]'],e:'نجمع TAT لكل process.'},
+];
+const OUT=[
+ {t:'int burst_time[] = {10, 5, 8};\n// Average waiting time = ?',o:['8.333333','8.33','25.000000','5.000000'],a:0,e:'WT = 0، 10، 15، ومجموعها 25. و25 / 3 = 8.333…، و<span class="en">%f</span> يطبع 6 خانات: <b>8.333333</b>.'},
+ {t:'int burst_time[] = {5, 7, 9};\n// Average turn around time = ?',o:['12.666667','13','12','12.67'],a:2,e:'TAT = 5، 12، 21، ومجموعها 38. لكن <span class="en">int t = 38 / 3</span> قسمة integer فتطلع <b>12</b>، والكسر يضيع.'},
+ {t:'int burst_time[] = {10, 5, 8};\n// waiting time printed for process 3 = ?',o:['8','15','23','10'],a:1,e:'wt[2] = bt[1] + wt[1] = 5 + 10 = <b>15</b>.'},
+ {t:'int burst_time[] = {4, 4, 4, 4};\n// Average waiting time = ?',o:['6.000000','4.000000','6','24.000000'],a:0,e:'WT = 0، 4، 8، 12، ومجموعها 24. و24 / 4 = 6، وبـ %f تنطبع <b>6.000000</b>.'},
+];
+const ERR=[
+ {code:'for (int i = 0; i < n; i++) {\n    wt[i] = bt[i - 1] + wt[i - 1];\n}',o:['No error','Compile error','ArrayIndexOutOfBoundsException at runtime','Prints wrong average only'],a:2,e:'لما i = 0 يحاول يقرأ <span class="en">bt[-1]</span>، فيطلع <b>runtime exception</b>. الكود يتكمبل عادي.'},
+ {code:'int wt[] = new int[];',o:['Compile error: array dimension missing','No error','Runtime error','Creates an empty array'],a:0,e:'لازم نحدد الحجم: <span class="en">new int[n]</span>.'},
+ {code:'int t = total_tat / n;   // total_tat = 38, n = 3\nSystem.out.printf("%d", t);',o:['Prints 12.67','Compile error','Prints 12 (decimal part lost)','Prints 13'],a:2,e:'هذا <b>logic error</b> مو compile error: قسمة integer تقص الكسر.'},
+ {code:'findWaitingTime(processes, n, bt);',o:['No error','Compile error: wrong number of arguments','Runtime error','wt becomes 0'],a:1,e:'الدالة تاخذ 4 parameters: <span class="en">(processes, n, bt, wt)</span>، وهنا ناقص wt.'},
+];
+const TABS=[['mcq','اختياري'],['calc','حسابات'],['fill','املئي الفراغ'],['out','توقعي الـ Output'],['err','وين الخطأ']];
+let tab='mcq',ans={},ansC={};
+try{ans=JSON.parse(localStorage.getItem('os6')||'{}');ansC=JSON.parse(localStorage.getItem('os6c')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('os6',JSON.stringify(ans));localStorage.setItem('os6c',JSON.stringify(ansC))}catch(e){}score()}
+function score(){const tot=MCQ.length+FILL.length+OUT.length+ERR.length;const keys=Object.keys(ans).filter(k=>k[0]!=='c');const ok=keys.filter(k=>ans[k]).length;
+ const c=Object.keys(ans).filter(k=>k[0]==='c'),cok=c.filter(k=>ans[k]).length;
+ $('p6sc').textContent=`${ok} / ${tot}`;$('p6scd').textContent=`جاوبتي ${keys.length} من ${tot}`+(c.length?` · مسائل الحسابات: ${cok} صح من ${c.length}`:'')}
+function opts(id,list,a){return `<div class="opts" data-q="${id}" data-a="${a}">${list.map((o,i)=>`<button data-i="${i}">${String.fromCharCode(97+i)}) ${esc(o)}</button>`).join('')}</div>`}
+let CP=null,cid=0;
+function newCalc(){CP=randPs(rnd(3,4));cid++}
+function calcHTML(){if(!CP)newCalc();
+ return `<p class="lead">طبّقي FCFS على هذي الـ processes واكتبي CT وTAT وWT لكل واحد، والمتوسطات بخانتين عشريتين.</p>
+ <div class="q calc"><div class="scroll"><table class="gin"><thead><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr></thead><tbody>${CP.map((p,i)=>`<tr><td><b>${p.n}</b></td><td>${p.at}</td><td>${p.bt}</td>${['ct','tat','wt'].map(f=>`<td><input inputmode="decimal" data-c="${i}" data-f="${f}" aria-label="${p.n} ${f}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="row2" style="margin-top:12px;align-items:center;gap:14px"><label>متوسط WT <input inputmode="decimal" id="cAw" style="width:5em"></label><label>متوسط TAT <input inputmode="decimal" id="cAt" style="width:5em"></label></div>
+ <div class="row2" style="margin-top:14px"><button class="pri" id="cChk">تحقق</button><button id="cSol">اعرضي الحل</button><button id="cNew">مسألة جديدة</button></div>
+ <div class="fb" id="cFb"></div><div class="gantt" id="cG" hidden><div class="gbar" id="cGb"></div><div class="gtime" id="cGt"></div></div></div>`}
+function calcSol(show){const s=fcfs(CP);const T=s.seg[s.seg.length-1].e;
+ $('cGb').innerHTML=s.seg.map(g=>`<div class="${g.idle?'idle':''}" style="width:${(g.e-g.s)/T*100}%;${g.idle?'':'background:'+g.c}">${g.idle?'idle':g.p}</div>`).join('');
+ $('cGt').innerHTML=[...new Set(s.seg.flatMap(g=>[g.s,g.e]))].map(m=>`<span style="left:${m/T*100}%">${m}</span>`).join('');$('cG').hidden=false;
+ if(show){if(!('c'+cid in ans)){ans['c'+cid]=false;save()}document.querySelectorAll('[data-c]').forEach(inp=>{inp.value=s.res[CP[+inp.dataset.c].n][inp.dataset.f];inp.className=''});const rows=CP.map(p=>s.res[p.n]);$('cAw').value=frac(rows,'wt').a;$('cAt').value=frac(rows,'tat').a}
+ return s}
+function calcCheck(){const s=fcfs(CP);let bad=0,tot=0;document.querySelectorAll('[data-c]').forEach(inp=>{tot++;const ok=+inp.value===s.res[CP[+inp.dataset.c].n][inp.dataset.f]&&inp.value.trim()!=='';inp.className=ok?'right':'wrong';if(!ok)bad++});
+ const rows=CP.map(p=>s.res[p.n]);[['cAw','wt'],['cAt','tat']].forEach(([id,k])=>{const inp=$(id);const want=+frac(rows,k).a;const ok=inp.value.trim()!==''&&Math.abs(+inp.value-want)<=0.011;inp.className=ok?'right':'wrong';tot++;if(!ok)bad++});
+ const fb=$('cFb');fb.innerHTML=bad?`<b class="n">${bad} خانة غلط</b> من ${tot}. الخانات الحمراء راجعيها. ابدئي بالـ Gantt chart تحت، ومنه طلّعي CT.`:'<b class="y">كله صح!</b> ممتاز.';fb.classList.add('show');calcSol(false);
+ if(!('c'+cid in ans)){ans['c'+cid]=!bad;save()}}
+function render(){$('p6tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'sel':''}">${n}</button>`).join('');let h='';
+ if(tab==='mcq')h=MCQ.map((q,i)=>`<div class="q"><p class="qt">Q${i+1}. ${esc(q.q)}</p>${opts('m'+i,q.o,q.a)}<div class="fb" id="f6m${i}"></div></div>`).join('');
+ if(tab==='calc')h=calcHTML();
+ if(tab==='fill')h=`<p class="lead">اكتبي الناقص بالضبط ثم اضغطي تحقق.</p>`+FILL.map((q,i)=>`<div class="q"><div class="out">${esc(q.pre)}<input class="blank" id="b6f${i}" aria-label="blank ${i+1}" autocomplete="off" spellcheck="false">${esc(q.post)}</div><div class="row2"><button data-f="${i}">تحقق</button></div><div class="fb" id="f6f${i}"></div></div>`).join('');
+ if(tab==='out')h=`<p class="lead">نفس كود المانول، بس غيّرنا المصفوفة. وش ينطبع؟</p>`+OUT.map((q,i)=>`<div class="q"><div class="out">${esc(q.t)}</div>${opts('o'+i,q.o,q.a)}<div class="fb" id="f6o${i}"></div></div>`).join('');
+ if(tab==='err')h=`<p class="lead">وش يصير لما نشغّل الكود؟</p>`+ERR.map((q,i)=>`<div class="q"><div class="out">${esc(q.code)}</div>${opts('e'+i,q.o,q.a)}<div class="fb" id="f6e${i}"></div></div>`).join('');
+ $('p6pane').innerHTML=h;restore()}
+const SET={m:MCQ,o:OUT,e:ERR,f:FILL};
+function mark(id,c){const box=$('p6pane').querySelector(`.opts[data-q="${id}"]`);if(!box)return;const a=+box.dataset.a;
+ [...box.children].forEach((b,j)=>{b.classList.toggle('right',j===a);b.classList.toggle('wrong',j===c&&j!==a)});
+ const fb=$('f6'+id);fb.innerHTML=(c===a?'<b class="y">صح. </b>':'<b class="n">غلط. </b>')+SET[id[0]][+id.slice(1)].e;fb.classList.add('show')}
+function showF(i,ok){const fb=$('f6f'+i);fb.innerHTML=(ok?'<b class="y">صح. </b>':`<b class="n">غلط. </b>الجواب: <span class="en">${esc(FILL[i].a[0])}</span>. `)+FILL[i].e;fb.classList.add('show')}
+function restore(){for(const [k,v] of Object.entries(ans)){if(k[0]==='c')continue;if(k[0]==='f'){const i=+k.slice(1),inp=$('b6f'+i);if(!inp)continue;inp.value=v?FILL[i].a[0]:'';inp.className='blank '+(v?'right':'wrong');showF(i,v)}else if(ansC[k]!=null)mark(k,ansC[k])}}
+$('p6tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
+$('p6pane').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='cChk')return calcCheck();if(b.id==='cSol')return calcSol(true);if(b.id==='cNew'){newCalc();return render()}
+ if(b.dataset.f!=null){const i=+b.dataset.f,inp=$('b6f'+i),v=inp.value.trim();if(!v)return;const ok=FILL[i].a.includes(v);ans['f'+i]=ok;inp.className='blank '+(ok?'right':'wrong');showF(i,ok);save();return}
+ const box=b.closest('.opts');if(!box)return;const id=box.dataset.q;if(id in ans)return;const c=+b.dataset.i;ans[id]=c===+box.dataset.a;ansC[id]=c;mark(id,c);save()};
+$('p6pane').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.classList.contains('blank')){$('p6pane').querySelector(`[data-f="${t.id.slice(3)}"]`).click()}else if(t.closest('.calc'))calcCheck()});
+$('p6rst').onclick=()=>{ans={};ansC={};try{localStorage.removeItem('os6');localStorage.removeItem('os6c')}catch(e){}render();score()};
+render();score();
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const COL=['#1240e0','#e6261f','#00a05a','#b86e00','#7b3fe4','#0a8fa8','#c2185b','#5d6b00'];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function sched(ps,mode){let rem=ps.map((p,i)=>({...p,i})),t=0;const seg=[],why=[],pool=[],res={};
+ while(rem.length){let ready=rem.filter(p=>p.at<=t);
+  if(!ready.length){const nx=Math.min(...rem.map(p=>p.at));seg.push({idle:1,s:t,e:nx});why.push(`الـ CPU <b>فاضي</b> من ${t} إلى ${nx}، لأن ما فيه process وصل.`);pool.push({ready:[],later:rem.map(p=>p.n),pick:null});t=nx;ready=rem.filter(p=>p.at<=t)}
+  const srt=mode==='sjf'?(a,b)=>a.bt-b.bt||a.at-b.at||a.i-b.i:(a,b)=>a.at-b.at||a.i-b.i;
+  const p=[...ready].sort(srt)[0];const s=t,e=t+p.bt;
+  const others=ready.filter(q=>q!==p);
+  let w;if(mode==='sjf'){const tie=others.filter(q=>q.bt===p.bt);
+   w=`عند <b>t = ${s}</b>، الـ pool فيه: ${ready.map(q=>`${q.n} (BT = ${q.bt})`).join('، ')}. `+(others.length?`أقصر BT هو <b>${p.n}</b>`+(tie.length?`، وتعادل مع ${tie.map(q=>q.n).join('، ')}، فاخترنا اللي وصل أول (FCFS)`:'')+'. ':`ما فيه غير <b>${p.n}</b>. `)+`يشتغل كامل من ${s} إلى ${e}، فـ CT = ${e}.`}
+  seg.push({p:p.n,c:COL[p.i%COL.length],s,e});why.push(w);pool.push({ready:ready.map(q=>q.n+':'+q.bt),later:rem.filter(q=>q.at>t).map(q=>q.n+':'+q.at),pick:p.n});
+  res[p.n]={...p,ct:e,tat:e-p.at,wt:e-p.at-p.bt};rem=rem.filter(q=>q!==p);t=e}
+ return{seg,why,pool,res}}
+function bar(segs,T){return segs.map(g=>`<div class="${g.idle?'idle':''}" style="width:${(g.e-g.s)/T*100}%;${g.idle?'':'background:'+g.c}">${g.idle?'idle':esc(g.p)}</div>`).join('')}
+function marks(segs,T){return [...new Set(segs.flatMap(g=>[g.s,g.e]))].map(m=>`<span style="left:${m/T*100}%">${m}</span>`).join('')}
+function frac(rows,k){const v=rows.map(r=>r[k]),s=v.reduce((a,b)=>a+b,0);return{f:`(${v.join(' + ')}) / ${v.length} = ${s} / ${v.length}`,a:(Math.round(s/v.length*100)/100).toFixed(2)}}
+/* ---------- simulator ---------- */
+const MAN=()=>[{n:'P1',at:4,bt:5},{n:'P2',at:0,bt:7},{n:'P3',at:2,bt:9}];
+let P=MAN(),shown=0,S;
+function drawIn(){$('g7in').innerHTML=P.map((p,i)=>`<tr><td><b>${p.n}</b></td><td><input inputmode="numeric" data-i="${i}" data-f="at" value="${p.at}" aria-label="${p.n} arrival"></td><td><input inputmode="numeric" data-i="${i}" data-f="bt" value="${p.bt}" aria-label="${p.n} burst"></td><td>${P.length>1?`<button class="x" data-del="${i}" aria-label="حذف ${p.n}">✕</button>`:''}</td></tr>`).join('')}
+function recompute(){S=sched(P,'sjf');shown=0;draw()}
+function draw(){const segs=S.seg.slice(0,shown),T=S.seg[S.seg.length-1].e;
+ $('g7bar').innerHTML=bar(segs,T);$('g7time').innerHTML=segs.length?marks(segs,T):'';
+ $('g7why').innerHTML=shown?S.why[shown-1]:'اضغطي <b>خطوة</b> عشان نبدأ.';
+ const pl=shown?S.pool[shown-1]:null;
+ $('g7pool').innerHTML=pl?(pl.ready.map(x=>{const[n,b]=x.split(':');return `<span class="chip ${n===pl.pick?'pick':''}">${n} · BT ${b}</span>`}).join('')+pl.later.map(x=>{const[n,a]=x.split(':');return `<span class="chip wait">${n} يوصل ${a??''}</span>`}).join('')):'';
+ const done=new Set(segs.filter(g=>!g.idle).map(g=>g.p));
+ $('g7res').innerHTML=P.map(p=>{const r=S.res[p.n];return done.has(p.n)?`<tr><td>${p.n}</td><td>${r.at}</td><td>${r.bt}</td><td>${r.ct}</td><td class="f">${r.ct} − ${r.at} = ${r.tat}</td><td class="f">${r.tat} − ${r.bt} = ${r.wt}</td></tr>`:`<tr><td>${p.n}</td><td>${p.at}</td><td>${p.bt}</td><td></td><td></td><td></td></tr>`}).join('');
+ const fin=shown===S.seg.length;
+ if(fin){const rows=P.map(p=>S.res[p.n]),w=frac(rows,'wt'),a=frac(rows,'tat');$('g7aw').textContent=w.a;$('g7awf').textContent=w.f;$('g7at').textContent=a.a;$('g7atf').textContent=a.f;
+  const F=sched(P,'fcfs'),FT=F.seg[F.seg.length-1].e,fw=frac(P.map(p=>F.res[p.n]),'wt').a;$('g7fb').innerHTML=bar(F.seg,FT);$('g7ft').innerHTML=marks(F.seg,FT);$('g7fw').textContent=fw;
+  $('g7cmpt').innerHTML=+w.a<+fw?`SJF أقل في متوسط الـ waiting time: <b>${w.a}</b> مقابل <b>${fw}</b> في FCFS. وهذا معنى إنه <span class="en">provably optimal</span>.`:+w.a===+fw?`هنا تساووا (<b>${w.a}</b>)، لأن ترتيب الوصول صادف إنه نفس ترتيب الأقصر.`:`هنا FCFS طلع أقل (<b>${fw}</b> مقابل <b>${w.a}</b>)، لأن SJF non-preemptive ما يقدر يرجع ويختار process قصير وصل بعد ما بدأ الطويل.`;$('g7cmp').hidden=false}
+ else{['g7aw','g7at'].forEach(i=>$(i).textContent='—');['g7awf','g7atf'].forEach(i=>$(i).textContent='');$('g7cmp').hidden=true}}
+$('g7in').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;const v=parseInt(t.value,10);if(isNaN(v)||v<0||v>99||(t.dataset.f==='bt'&&v<1))return;P[+t.dataset.i][t.dataset.f]=v;recompute()});
+$('g7in').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;P.splice(+b.dataset.del,1);P.forEach((p,i)=>p.n='P'+(i+1));drawIn();recompute()});
+$('g7add').onclick=()=>{if(P.length>=8)return;P.push({n:'P'+(P.length+1),at:0,bt:3});drawIn();recompute()};
+$('g7man').onclick=()=>{P=MAN();drawIn();recompute()};
+const randPs=n=>Array.from({length:n},(_,i)=>({n:'P'+(i+1),at:rnd(0,6),bt:rnd(1,9)}));
+$('g7rnd').onclick=()=>{P=randPs(rnd(4,5));drawIn();recompute()};
+$('g7step').onclick=()=>{if(shown<S.seg.length){shown++;draw()}};
+$('g7all').onclick=()=>{shown=S.seg.length;draw()};
+$('g7rst').onclick=()=>{shown=0;draw()};
+drawIn();recompute();
+
+/* ---------- code ---------- */
+const H={
+ imp:['import java.util.*;','عشان نستخدم <b>Scanner</b>. لو انحذف هذا السطر يطلع compile error: <span class="en">cannot find symbol Scanner</span>.'],
+ sc:['Scanner sc = new Scanner(System.in);','يقرأ الإدخال من الكيبورد، و<span class="en">sc.nextInt()</span> تقرأ رقم صحيح.'],
+ arr:['BT = new int[n+1];','الحجم <b>n + 1</b> مو n، لأن تحت فيه <span class="en">WT[i+1]</span>، ولما i = n − 1 بيكتب في <span class="en">WT[n]</span>. لو الحجم n يطلع <span class="en">ArrayIndexOutOfBoundsException</span>.'],
+ fl:['float AWT = 0;','<b>float</b> عشان المتوسط ممكن يطلع فيه كسر. ولما ينطبع بـ <span class="en">+</span> يطلع مثل <span class="en">3.0</span> أو <span class="en">2.6666667</span>.'],
+ out:['OUT[i] = i + 1;','يحفظ <b>رقم الـ process</b> الأصلي (1، 2، 3…). نحتاجه لأن الترتيب بيتغير بعد الـ sort.'],
+ bub:['for(i...n-1) for(j...n-1)','<b>Bubble sort</b>: يقارن كل عنصرين جنب بعض ويبدّلهم إذا كانوا غلط، ويكرر n − 1 مرة.'],
+ cmp:['if(BT[j] > BT[j+1])','الشرط اللي يخلي الترتيب <b>تصاعدي</b> (الأقصر أول). ولو صار <span class="en">&lt;</span> يصير تنازلي، يعني Longest Job First! ولأن الشرط <span class="en">&gt;</span> مو <span class="en">&gt;=</span>، المتساويين ما يتبدلون، فيبقى الأول أول (FCFS).'],
+ sw1:['temp=BT[j]; BT[j]=BT[j+1]; BT[j+1]=temp;','التبديل بمتغير مؤقت <b>temp</b>.'],
+ sw2:['temp=OUT[j]; OUT[j]=OUT[j+1]; OUT[j+1]=temp;','لازم نبدّل <b>OUT</b> مع BT، وإلا تنطبع أرقام الـ processes غلط (logic error).'],
+ tat:['TAT[i] = BT[i] + WT[i];','<span class="en">TAT = BT + WT</span>.'],
+ wt:['WT[i+1] = TAT[i];','انتظار اللي بعده = TAT حق اللي قبله، لأن الكل وصل عند 0، فيبدأ لما يخلص اللي قبله.'],
+ tn:['TAT[n] = WT[n] + BT[n];','سطر <b>ما له فايدة</b>، لأن العنصر رقم n مو process حقيقي، وما ينطبع أصلاً.'],
+ awt:['AWT += WT[j];  ...  AWT = AWT / n;','نجمع الانتظار وبعدين نقسم على n. وقسمة float على int تطلع float، فما يضيع الكسر.'],
+ pr:['System.out.println(" "+OUT[i]+" "+BT[i]+...)','يطبع بالترتيب الجديد بعد الـ sort، يعني الأقصر أول، مع رقمه الأصلي من OUT.']
+};
+const L=[
+ '<span class="hot" data-k="imp"><span class="kw">import</span> java.util.*;</span>',
+ '<span class="kw">class</span> <span class="ty">SJF</span> {',
+ '<span class="kw">public static void</span> main(String args[]) {',
+ '  <span class="hot" data-k="sc">Scanner sc = <span class="kw">new</span> Scanner(System.in);</span>',
+ '  <span class="kw">int</span> n, BT[], WT[], TAT[], OUT[];',
+ '  System.out.println(<span class="s">"Enter no of process"</span>);',
+ '  n = sc.nextInt();',
+ '  <span class="hot" data-k="arr">BT = <span class="kw">new int</span>[n+1];</span>  WT = <span class="kw">new int</span>[n+1];',
+ '  TAT = <span class="kw">new int</span>[n+1];  OUT = <span class="kw">new int</span>[n+1];',
+ '  <span class="hot" data-k="fl"><span class="kw">float</span> AWT = 0;</span>  <span class="kw">float</span> ATAT = 0;',
+ '  System.out.println(<span class="s">"Enter Burst time for each process"</span>);',
+ '  <span class="kw">for</span>(<span class="kw">int</span> i=0; i&lt;n; i++) {',
+ '    System.out.println(<span class="s">"Enter BT for process "</span>+(i+1));',
+ '    BT[i] = sc.nextInt();',
+ '    <span class="hot" data-k="out">OUT[i] = i+1;</span>',
+ '  }',
+ '  <span class="kw">for</span>(<span class="kw">int</span> i=0; i&lt;n; i++) { WT[i]=0; TAT[i]=0; }',
+ '  <span class="kw">int</span> temp;',
+ '  <span class="hot" data-k="bub"><span class="kw">for</span>(<span class="kw">int</span> i=0; i&lt;n-1; i++) {</span>',
+ '    <span class="kw">for</span>(<span class="kw">int</span> j=0; j&lt;n-1; j++) {',
+ '      <span class="hot" data-k="cmp"><span class="kw">if</span>(BT[j] &gt; BT[j+1])</span> {',
+ '        <span class="hot" data-k="sw1">temp=BT[j]; BT[j]=BT[j+1]; BT[j+1]=temp;</span>',
+ '        <span class="hot" data-k="sw2">temp=OUT[j]; OUT[j]=OUT[j+1]; OUT[j+1]=temp;</span>',
+ '      }',
+ '    }',
+ '  }',
+ '  <span class="kw">for</span>(<span class="kw">int</span> i=0; i&lt;n; i++) {',
+ '    <span class="hot" data-k="tat">TAT[i] = BT[i] + WT[i];</span>',
+ '    <span class="hot" data-k="wt">WT[i+1] = TAT[i];</span>',
+ '  }',
+ '  <span class="hot" data-k="tn">TAT[n] = WT[n] + BT[n];</span>',
+ '  <span class="kw">for</span>(<span class="kw">int</span> j=0; j&lt;n; j++) {',
+ '    TAT[j] = WT[j] + BT[j];',
+ '    <span class="hot" data-k="awt">AWT += WT[j];</span>',
+ '  }',
+ '  System.out.println(<span class="s">" PROCESS BT WT TAT "</span>);',
+ '  <span class="kw">for</span>(<span class="kw">int</span> i=0; i&lt;n; i++)',
+ '    <span class="hot" data-k="pr">System.out.println(<span class="s">" "</span>+OUT[i]+<span class="s">" "</span>+BT[i]+<span class="s">" "</span>+WT[i]+<span class="s">" "</span>+TAT[i]);</span>',
+ '  AWT = AWT/n;',
+ '  System.out.println(<span class="s">"Avg waiting time="</span>+AWT);',
+ '  <span class="kw">for</span>(<span class="kw">int</span> i=0; i&lt;n; i++) { TAT[i]=WT[i]+BT[i]; ATAT=ATAT+TAT[i]; }',
+ '  ATAT = ATAT/n;',
+ '  System.out.println(<span class="s">"Avg turn around time="</span>+ATAT);',
+ '}',
+ '}'];
+$('c7Box').innerHTML=L.map(l=>`<div>${l||' '}</div>`).join('');
+$('c7Box').onclick=e=>{const h=e.target.closest('.hot');if(!h)return;$('c7Box').querySelectorAll('.hot.act').forEach(x=>x.classList.remove('act'));h.classList.add('act');
+ const [t,d]=H[h.dataset.k];const x=$('c7exp');x.innerHTML='';const h3=document.createElement('h3');h3.textContent=t;const p=document.createElement('p');p.innerHTML=d;x.append(h3,p)};
+
+/* ---------- practice ---------- */
+const MCQ=[
+ {q:'SJF scheduling selects the next process based on:',o:['Arrival time','Shortest CPU burst time','Highest priority','Process ID'],a:1,e:'يختار <b>أقصر CPU burst</b> من اللي وصلوا.'},
+ {q:'If two processes have the same length next CPU burst, SJF breaks the tie using:',o:['Round Robin','Priority','FCFS','Random selection'],a:2,e:'من المانول: <span class="en">FCFS scheduling is used to break the tie.</span>'},
+ {q:'SJF is provably optimal because it gives:',o:['Minimum average waiting time','Maximum CPU utilization','Minimum number of context switches','Fairness to long processes'],a:0,e:'يعطي <b>أقل متوسط waiting time</b> لمجموعة processes.'},
+ {q:'The real difficulty with SJF scheduling is:',o:['Sorting the processes','Knowing the length of the next CPU burst','Calculating turnaround time','Handling arrival times'],a:1,e:'ما نعرف مسبقاً كم بيحتاج الـ process من CPU.'},
+ {q:'P1(AT=0,BT=6), P2(AT=1,BT=2), P3(AT=2,BT=4). Using non-preemptive SJF, the Gantt order is:',o:['P1, P3, P2','P2, P3, P1','P1, P2, P3','P2, P1, P3'],a:2,e:'عند 0 ما فيه غير P1، فيشتغل 0–6 (non-preemptive). وعند 6 الـ pool فيه P2 (2) وP3 (4)، فنختار P2 من 6 إلى 8، وبعده P3 من 8 إلى 12. الترتيب: <b>P1، P2، P3</b>.'},
+ {q:'Same processes: P1(0,6), P2(1,2), P3(2,4). The average waiting time is:',o:['3.00','3.67','4.00','2.67'],a:1,e:'WT: P1 = 0، وP2 = 6 − 1 = 5، وP3 = 8 − 2 = 6. المجموع 11، و11 / 3 = <b>3.67</b>.'},
+ {q:'In the manual\'s SJF Java code, the processes are sorted using:',o:['Selection sort','Bubble sort','Arrays.sort()','Quick sort'],a:1,e:'لوبين متداخلين يقارنون <span class="en">BT[j] &gt; BT[j+1]</span> ويبدلون، وهذا <b>Bubble sort</b>.'},
+ {q:'Why does the manual\'s code also swap OUT[] when swapping BT[]?',o:['To sort the waiting times','To keep track of the original process numbers','To calculate turnaround time','It is not needed'],a:1,e:'OUT يحفظ <b>رقم الـ process الأصلي</b> عشان ينطبع صح بعد الترتيب.'},
+];
+const FILL=[
+ {pre:'',post:' java.util.*;',a:['import'],e:'نستورد المكتبة اللي فيها Scanner.'},
+ {pre:'BT = new int[',post:'];',a:['n+1','n + 1'],e:'<b>n + 1</b>، لأن الكود يكتب في WT[i+1].'},
+ {pre:'if(BT[j] ',post:' BT[j+1])',a:['>'],e:'<b>&gt;</b> يخلي الترتيب تصاعدي، يعني الأقصر أول.'},
+ {pre:'temp=OUT[j]; OUT[j]=OUT[j+1]; OUT[j+1]=',post:';',a:['temp'],e:'نرجّع القيمة المحفوظة في <b>temp</b>.'},
+ {pre:'WT[i+1] = ',post:'[i];',a:['TAT'],e:'انتظار اللي بعده = <b>TAT</b> حق اللي قبله.'},
+ {pre:'OUT[i] = ',post:';',a:['i+1','i + 1'],e:'أرقام الـ processes تبدأ من 1.'},
+ {pre:'',post:' AWT = 0;',a:['float'],e:'<b>float</b> عشان الكسر.'},
+];
+const OUT=[
+ {t:'Enter no of process: 4\nBT: 8 4 2 6\n// Order of process numbers printed?',o:['1 2 3 4','3 2 4 1','1 4 2 3','3 4 2 1'],a:1,e:'الترتيب تصاعدي حسب BT: 2 (P3)، 4 (P2)، 6 (P4)، 8 (P1)، فينطبع <b>3 2 4 1</b>.'},
+ {t:'Enter no of process: 4\nBT: 8 4 2 6\n// Avg waiting time=?',o:['5.0','5','20.0','4.0'],a:0,e:'WT = 0، 2، 6، 12، ومجموعها 20. و20 / 4 = 5، ولأن AWT float ينطبع <b>5.0</b>. جربته على Java فعلياً.'},
+ {t:'Enter no of process: 3\nBT: 5 3 3\n// First two lines after " PROCESS BT WT TAT "?',o:[' 3 3 0 3\n 2 3 3 6',' 2 3 0 3\n 3 3 3 6',' 1 5 0 5\n 2 3 5 8',' 2 3 3 6\n 3 3 0 3'],a:1,e:'P2 وP3 نفس الـ BT، والشرط <span class="en">&gt;</span> ما يبدّل المتساويين، فيبقى <b>P2 قبل P3</b> (FCFS).'},
+ {t:'Enter no of process: 3\nBT: 6 2 4\n// Avg waiting time=?',o:['2.67','2.6666667','3.0','8.0'],a:1,e:'WT = 0، 2، 6، ومجموعها 8. و8 / 3 بـ float تنطبع <b>2.6666667</b> (7 خانات). جربته على Java فعلياً.'},
+];
+const ERR=[
+ {code:'BT = new int[n]; WT = new int[n];\n...\nfor(int i=0;i<n;i++){ TAT[i]=BT[i]+WT[i]; WT[i+1]=TAT[i]; }',o:['No error','Compile error','ArrayIndexOutOfBoundsException when i = n-1','Wrong average only'],a:2,e:'لما i = n − 1 يكتب في <span class="en">WT[n]</span>، وهذا خارج المصفوفة. عشان كذا المانول خلى الحجم <b>n + 1</b>.'},
+ {code:'if(BT[j] > BT[j+1]) {\n  temp=BT[j]; BT[j]=BT[j+1]; BT[j+1]=temp;\n}   // OUT not swapped',o:['Compile error','Correct output','Wrong process numbers printed (logic error)','Runtime error'],a:2,e:'الـ BT تترتب، لكن أرقام الـ processes تبقى 1، 2، 3، فتنطبع غلط. هذا <b>logic error</b>.'},
+ {code:'if(BT[j] < BT[j+1]) { ...swap... }',o:['Still SJF','Sorts descending: longest job runs first','Compile error','Infinite loop'],a:1,e:'الشرط معكوس، فيصير الترتيب <b>تنازلي</b>، يعني أطول job أول.'},
+ {code:'// import java.util.*;   (removed)\nScanner sc = new Scanner(System.in);',o:['No error','Compile error: cannot find symbol Scanner','Runtime error','Reads nothing'],a:1,e:'Scanner في <span class="en">java.util</span>، وبدون import يطلع <b>compile error</b>.'},
+];
+const TABS=[['mcq','اختياري'],['calc','حسابات'],['fill','املئي الفراغ'],['out','توقعي الـ Output'],['err','وين الخطأ']];
+let tab='mcq',ans={},ansC={};
+try{ans=JSON.parse(localStorage.getItem('os7')||'{}');ansC=JSON.parse(localStorage.getItem('os7c')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('os7',JSON.stringify(ans));localStorage.setItem('os7c',JSON.stringify(ansC))}catch(e){}score()}
+function score(){const tot=MCQ.length+FILL.length+OUT.length+ERR.length;const k=Object.keys(ans).filter(x=>x[0]!=='c'),ok=k.filter(x=>ans[x]).length;const c=Object.keys(ans).filter(x=>x[0]==='c'),cok=c.filter(x=>ans[x]).length;
+ $('p7sc').textContent=`${ok} / ${tot}`;$('p7scd').textContent=`جاوبتي ${k.length} من ${tot}`+(c.length?` · مسائل الحسابات: ${cok} صح من ${c.length}`:'')}
+function opts(id,list,a){return `<div class="opts" data-q="${id}" data-a="${a}">${list.map((o,i)=>`<button data-i="${i}" style="white-space:pre-wrap">${String.fromCharCode(97+i)}) ${esc(o)}</button>`).join('')}</div>`}
+let CP=null,cid=0;
+function newCalc(){do{CP=randPs(rnd(3,4))}while(sched(CP,'sjf').seg.map(g=>g.p).join()===sched(CP,'fcfs').seg.map(g=>g.p).join());cid++}
+function calcHTML(){if(!CP)newCalc();
+ return `<p class="lead">طبّقي <b>SJF non-preemptive</b> على هذي الـ processes. اخترت لك مسألة ترتيبها يختلف عن FCFS، عشان تتأكدين إنك تستخدمين الـ pool صح.</p>
+ <div class="q calc"><div class="scroll"><table class="gin"><thead><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr></thead><tbody>${CP.map((p,i)=>`<tr><td><b>${p.n}</b></td><td>${p.at}</td><td>${p.bt}</td>${['ct','tat','wt'].map(f=>`<td><input inputmode="decimal" data-c="${i}" data-f="${f}" aria-label="${p.n} ${f}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="row2" style="margin-top:12px;align-items:center;gap:14px"><label>متوسط WT <input inputmode="decimal" id="c7Aw" style="width:5em"></label><label>متوسط TAT <input inputmode="decimal" id="c7At" style="width:5em"></label></div>
+ <div class="row2" style="margin-top:14px"><button class="pri" id="c7Chk">تحقق</button><button id="c7Sol">اعرضي الحل</button><button id="c7New">مسألة جديدة</button></div>
+ <div class="fb" id="c7Fb"></div><div class="gantt" id="c7G" hidden><div class="gbar" id="c7Gb"></div><div class="gtime" id="c7Gt"></div></div><div id="c7W" class="seen"></div></div>`}
+function calcSol(show){const s=sched(CP,'sjf'),T=s.seg[s.seg.length-1].e;$('c7Gb').innerHTML=bar(s.seg,T);$('c7Gt').innerHTML=marks(s.seg,T);$('c7G').hidden=false;$('c7W').innerHTML=s.why.join('<br>');
+ if(show){if(!('c'+cid in ans)){ans['c'+cid]=false;save()}document.querySelectorAll('#p7pane [data-c]').forEach(inp=>{inp.value=s.res[CP[+inp.dataset.c].n][inp.dataset.f];inp.className=''});const rows=CP.map(p=>s.res[p.n]);$('c7Aw').value=frac(rows,'wt').a;$('c7At').value=frac(rows,'tat').a}}
+function calcCheck(){const s=sched(CP,'sjf');let bad=0,tot=0;document.querySelectorAll('#p7pane [data-c]').forEach(inp=>{tot++;const ok=inp.value.trim()!==''&&+inp.value===s.res[CP[+inp.dataset.c].n][inp.dataset.f];inp.className=ok?'right':'wrong';if(!ok)bad++});
+ const rows=CP.map(p=>s.res[p.n]);[['c7Aw','wt'],['c7At','tat']].forEach(([id,k])=>{const inp=$(id),ok=inp.value.trim()!==''&&Math.abs(+inp.value-+frac(rows,k).a)<=0.011;inp.className=ok?'right':'wrong';tot++;if(!ok)bad++});
+ const fb=$('c7Fb');fb.innerHTML=bad?`<b class="n">${bad} خانة غلط</b> من ${tot}. شوفي الـ Gantt chart والشرح تحت، وانتبهي مين كان في الـ pool عند كل اختيار.`:'<b class="y">كله صح!</b> ممتاز.';fb.classList.add('show');calcSol(false);
+ if(!('c'+cid in ans)){ans['c'+cid]=!bad;save()}}
+const SET={m:MCQ,o:OUT,e:ERR,f:FILL};
+function render(){$('p7tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'sel':''}">${n}</button>`).join('');let h='';
+ if(tab==='mcq')h=MCQ.map((q,i)=>`<div class="q"><p class="qt">Q${i+1}. ${esc(q.q)}</p>${opts('m'+i,q.o,q.a)}<div class="fb" id="f7m${i}"></div></div>`).join('');
+ if(tab==='calc')h=calcHTML();
+ if(tab==='fill')h=`<p class="lead">اكتبي الناقص بالضبط ثم اضغطي تحقق.</p>`+FILL.map((q,i)=>`<div class="q"><div class="out">${esc(q.pre)}<input class="blank" id="b7f${i}" aria-label="blank ${i+1}" autocomplete="off" spellcheck="false">${esc(q.post)}</div><div class="row2"><button data-f="${i}">تحقق</button></div><div class="fb" id="f7f${i}"></div></div>`).join('');
+ if(tab==='out')h=`<p class="lead">نفس كود المانول. وش ينطبع؟</p>`+OUT.map((q,i)=>`<div class="q"><div class="out">${esc(q.t)}</div>${opts('o'+i,q.o,q.a)}<div class="fb" id="f7o${i}"></div></div>`).join('');
+ if(tab==='err')h=`<p class="lead">وش يصير لما نشغّل الكود؟</p>`+ERR.map((q,i)=>`<div class="q"><div class="out">${esc(q.code)}</div>${opts('e'+i,q.o,q.a)}<div class="fb" id="f7e${i}"></div></div>`).join('');
+ $('p7pane').innerHTML=h;restore()}
+function mark(id,c){const box=$('p7pane').querySelector(`.opts[data-q="${id}"]`);if(!box)return;const a=+box.dataset.a;
+ [...box.children].forEach((b,j)=>{b.classList.toggle('right',j===a);b.classList.toggle('wrong',j===c&&j!==a)});
+ const fb=$('f7'+id);fb.innerHTML=(c===a?'<b class="y">صح. </b>':'<b class="n">غلط. </b>')+SET[id[0]][+id.slice(1)].e;fb.classList.add('show')}
+function showF(i,ok){const fb=$('f7f'+i);fb.innerHTML=(ok?'<b class="y">صح. </b>':`<b class="n">غلط. </b>الجواب: <span class="en">${esc(FILL[i].a[0])}</span>. `)+FILL[i].e;fb.classList.add('show')}
+function restore(){for(const [k,v] of Object.entries(ans)){if(k[0]==='c')continue;if(k[0]==='f'){const i=+k.slice(1),inp=$('b7f'+i);if(!inp)continue;inp.value=v?FILL[i].a[0]:'';inp.className='blank '+(v?'right':'wrong');showF(i,v)}else if(ansC[k]!=null)mark(k,ansC[k])}}
+$('p7tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
+$('p7pane').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='c7Chk')return calcCheck();if(b.id==='c7Sol')return calcSol(true);if(b.id==='c7New'){newCalc();return render()}
+ if(b.dataset.f!=null){const i=+b.dataset.f,inp=$('b7f'+i),v=inp.value.trim();if(!v)return;const ok=FILL[i].a.includes(v);ans['f'+i]=ok;inp.className='blank '+(ok?'right':'wrong');showF(i,ok);save();return}
+ const box=b.closest('.opts');if(!box)return;const id=box.dataset.q;if(id in ans)return;const c=+b.dataset.i;ans[id]=c===+box.dataset.a;ansC[id]=c;mark(id,c);save()};
+$('p7pane').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.classList.contains('blank'))$('p7pane').querySelector(`[data-f="${t.id.slice(3)}"]`).click();else if(t.closest('.calc'))calcCheck()});
+$('p7rst').onclick=()=>{ans={};ansC={};try{localStorage.removeItem('os7');localStorage.removeItem('os7c')}catch(e){}render();score()};
+render();score();
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const clone=o=>JSON.parse(JSON.stringify(o));
+function needOf(D){return D.max.map((r,i)=>r.map((v,j)=>v-D.alloc[i][j]))}
+function safety(D){const n=D.alloc.length,m=D.avail.length,need=needOf(D),f=Array(n).fill(0),work=[...D.avail],ev=[],seq=[];
+ for(let k=0;k<n;k++)for(let i=0;i<n;i++){if(f[i])continue;const cmp=need[i].map((v,j)=>v<=work[j]);const ok=cmp.every(x=>x);const before=[...work];
+  if(ok){D.alloc[i].forEach((v,j)=>work[j]+=v);f[i]=1;seq.push(i)}ev.push({i,before,need:need[i],cmp,ok,after:[...work],f:[...f]})}
+ return{ev,seq,safe:seq.length===n,need}}
+const PRE={
+ man:{res:['A','B','C','D'],names:['P1','P2','P3'],alloc:[[1,2,2,1],[1,0,3,3],[1,2,1,0]],max:[[3,3,2,2],[1,2,3,4],[1,3,5,0]],avail:[3,1,1,2]},
+ code:{res:['A','B','C'],names:['P0','P1','P2','P3','P4'],alloc:[[0,0,1],[3,0,0],[1,0,1],[2,3,2],[0,0,3]],max:[[7,6,3],[3,2,2],[8,0,2],[2,1,2],[5,2,3]],avail:[2,3,2]}};
+function randD(n,m,needSafe=true){for(let t=0;t<500;t++){const max=Array.from({length:n},()=>Array.from({length:m},()=>rnd(1,7)));const alloc=max.map(r=>r.map(v=>rnd(0,Math.min(v,4))));const avail=Array.from({length:m},()=>rnd(1,4));
+ const D={res:['A','B','C','D'].slice(0,m),names:Array.from({length:n},(_,i)=>'P'+i),alloc,max,avail};const s=safety(clone(D));
+ if(!needSafe||(s.safe&&s.ev.some(e=>!e.ok)))return D}return null}
+let D=clone(PRE.man),S,shown=0;
+function drawT(){const m=D.res.length,n=D.names.length,need=needOf(D);
+ const hdr=`<tr><th rowspan="2">Process</th><th class="grp" colspan="${m}">Allocation</th><th class="grp" colspan="${m}">Max</th><th class="grp" colspan="${m}">Need</th><th rowspan="2">Finish</th></tr><tr>${[0,1,2].map(()=>D.res.map(r=>`<th>${r}</th>`).join('')).join('')}</tr>`;
+ const rows=D.names.map((nm,i)=>`<tr id="b8r${i}"><td><b>${nm}</b></td>${D.alloc[i].map((v,j)=>`<td><input inputmode="numeric" data-a="alloc" data-i="${i}" data-j="${j}" value="${v}" aria-label="${nm} alloc ${D.res[j]}"></td>`).join('')}${D.max[i].map((v,j)=>`<td><input inputmode="numeric" data-a="max" data-i="${i}" data-j="${j}" value="${v}" aria-label="${nm} max ${D.res[j]}"></td>`).join('')}${need[i].map((v,j)=>`<td class="nd ${v<0?'neg':''}" id="b8n${i}_${j}">${v}</td>`).join('')}<td class="fin" id="b8f${i}">false</td></tr>`).join('');
+ const tot=D.res.map((_,j)=>D.avail[j]+D.alloc.reduce((s,r)=>s+r[j],0));
+ const av=`<tr><td><b>Available</b></td>${D.avail.map((v,j)=>`<td><input inputmode="numeric" data-a="avail" data-j="${j}" value="${v}" aria-label="available ${D.res[j]}"></td>`).join('')}<td colspan="${m}" style="font-size:15px">Total = ${tot.map((v,j)=>`<span id="b8tot${j}">${v}</span>`).join(' ')}</td><td colspan="${m+1}"></td></tr>`;
+ $('b8tbl').innerHTML=hdr+rows+av}
+function refreshNeed(){const need=needOf(D);need.forEach((r,i)=>r.forEach((v,j)=>{const c=$('b8n'+i+'_'+j);c.textContent=v;c.classList.toggle('neg',v<0)}));D.res.forEach((_,j)=>$('b8tot'+j).textContent=D.avail[j]+D.alloc.reduce((s,r)=>s+r[j],0))}
+function vec(lab,arr,cls){return `<span class="lab">${lab}</span><span class="v">${arr.map((v,j)=>`<span class="${cls?cls[j]:''}" title="${D.res[j]}">${v}</span>`).join('')}</span>`}
+function recompute(){S=safety(clone(D));shown=0;draw()}
+function draw(){const e=shown?S.ev[shown-1]:null;const n=D.names.length;
+ for(let i=0;i<n;i++){const r=$('b8r'+i);r.classList.toggle('cur',!!e&&e.i===i);const fin=e?e.f[i]:0;r.classList.toggle('ok',!!fin);$('b8f'+i).textContent=fin?'true':'false'}
+ if(!e){$('b8vec').innerHTML=vec('Work =',D.avail);$('b8why').innerHTML='اضغطي <b>خطوة</b>. نبدأ بـ <span class="en">Work = Available</span>، وكل الـ processes <span class="en">Finish = false</span>.';$('b8seq').innerHTML='';$('b8ver').innerHTML='';return}
+ const nm=D.names[e.i];
+ $('b8vec').innerHTML=vec(`Need(${nm}) =`,e.need,e.cmp.map(x=>x?'g':'r'))+'<span class="lab">≤</span>'+vec('Work =',e.before)+(e.ok?'<span class="lab">←</span>'+vec('Work جديد =',e.after):'');
+ $('b8why').innerHTML=e.ok?`نشيك على <b>${nm}</b>: كل خانة في Need ≤ Work، يعني يقدر ياخذ اللي يحتاجه ويخلص. يرجّع الـ Allocation حقه: <span class="en">Work = [${e.before.join(', ')}] + [${D.alloc[e.i].join(', ')}] = [${e.after.join(', ')}]</span>، و<span class="en">Finish = true</span>.`:`نشيك على <b>${nm}</b>: الخانة الحمراء أكبر من Work (${D.res.filter((_,j)=>!e.cmp[j]).join('، ')})، فما يقدر يخلص الحين. نتركه ونكمل للي بعده.`;
+ const seq=S.ev.slice(0,shown).filter(x=>x.ok).map(x=>D.names[x.i]);
+ $('b8seq').innerHTML=seq.map((s,k)=>(k?'<i>→</i>':'')+`<span>${s}</span>`).join('');
+ if(shown===S.ev.length)$('b8ver').innerHTML=S.safe?`<div class="verdict safe">النظام في <span class="en">SAFE STATE</span>. الـ safe sequence: <span class="en">${S.seq.map(i=>D.names[i]).join(' → ')}</span>. وهذا نفس الترتيب اللي يطلعه كود المانول.</div>`:`<div class="verdict unsafe">النظام <span class="en">UNSAFE</span>: ما قدرنا نخلّص ${D.names.filter((_,i)=>!S.seq.includes(i)).join('، ')}. وانتبهي إن كود المانول هنا ما ينبهك، ويطبع أصفار كأنها P0.</div>`;else $('b8ver').innerHTML=''}
+$('b8tbl').addEventListener('input',e=>{const t=e.target;if(!t.dataset.a)return;const v=parseInt(t.value,10);if(isNaN(v)||v<0||v>99)return;if(t.dataset.a==='avail')D.avail[+t.dataset.j]=v;else D[t.dataset.a][+t.dataset.i][+t.dataset.j]=v;refreshNeed();S=safety(clone(D));shown=0;draw();drawReq()});
+function load(d){D=clone(d);drawT();recompute();drawReq()}
+$('b8man').onclick=()=>load(PRE.man);$('b8code').onclick=()=>load(PRE.code);$('b8rnd').onclick=()=>{const r=randD(rnd(4,5),3);if(r)load(r)};
+$('b8step').onclick=()=>{if(shown<S.ev.length){shown++;draw()}};$('b8all').onclick=()=>{shown=S.ev.length;draw()};$('b8rst').onclick=()=>{shown=0;draw()};
+/* request */
+function drawReq(){$('b8req').innerHTML=`<label>Process <select id="b8rp">${D.names.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select></label><span>يطلب</span>${D.res.map((r,j)=>`<label class="en">${r} <input inputmode="numeric" id="b8rq${j}" value="${j===0?1:0}"></label>`).join('')}<button id="b8rgo">هل ينقبل؟</button>`;$('b8reqOut').innerHTML=''}
+$('b8req').addEventListener('click',e=>{if(e.target.id!=='b8rgo')return;const i=+$('b8rp').value,req=D.res.map((_,j)=>Math.max(0,parseInt($('b8rq'+j).value,10)||0)),need=needOf(D)[i],nm=D.names[i];let h='';
+ if(req.some((v,j)=>v>need[j]))h=`<div class="verdict unsafe">❌ الطلب <span class="en">[${req.join(', ')}]</span> <b>أكبر من Need</b> حق ${nm} <span class="en">[${need.join(', ')}]</span>. يعني يطلب أكثر من الـ Max اللي أعلنه، فهذا <b>error</b> والطلب مرفوض.</div>`;
+ else if(req.some((v,j)=>v>D.avail[j]))h=`<div class="verdict unsafe">⏳ الطلب ≤ Need ✓، لكنه <b>أكبر من Available</b> <span class="en">[${D.avail.join(', ')}]</span>، فما فيه resources كفاية الحين. ${nm} <b>ينتظر</b>.</div>`;
+ else{const T=clone(D);T.avail=T.avail.map((v,j)=>v-req[j]);T.alloc[i]=T.alloc[i].map((v,j)=>v+req[j]);const s=safety(T);
+  h=`<div class="verdict ${s.safe?'safe':'unsafe'}">الطلب ≤ Need ✓، والطلب ≤ Available ✓. نفترض إننا أعطيناه، فيصير <span class="en">Available = [${T.avail.join(', ')}]</span> و<span class="en">Allocation(${nm}) = [${T.alloc[i].join(', ')}]</span>، ونشغّل الـ Safety algorithm: `+(s.safe?`طلع <b>safe</b> (${s.seq.map(k=>T.names[k]).join(' → ')})، فـ <b>ينقبل الطلب</b> ✅`:`طلع <b>unsafe</b>، فـ <b>ما ينقبل</b>، و${nm} ينتظر ❌`)+'</div>'}
+ $('b8reqOut').innerHTML=h});
+load(PRE.man);
+
+/* ---------- code ---------- */
+const H={
+ nr:['int n = 5;  int r = 3;','n = عدد الـ <b>processes</b>، وr = عدد أنواع الـ <b>resources</b>.'],
+ al:['int[][] alloc = {...}','مصفوفة <b>Allocation</b> بحجم n × r: كل صف process، وكل عمود resource.'],
+ mx:['int[][] max = {...}','مصفوفة <b>Max</b>: أقصى طلب لكل process.'],
+ av:['int[] avail = {2, 3, 2};','<b>Available</b>: مصفوفة طولها r. وبنستخدمها نفسها كـ <b>Work</b>، يعني تكبر كل ما process يخلص.'],
+ f:['int[] f = new int[n];','<b>Finish</b>: 0 = ما خلص، 1 = خلص. قيم Java الابتدائية أصفار، فالكل يبدأ "ما خلص" بدون ما نكتب لوب.'],
+ ans:['int[] ans = new int[n]; int ind = 0;','<b>ans</b> يحفظ الـ safe sequence، و<b>ind</b> مكان العنصر الجاي فيها.'],
+ nd:['need[i][j] = max[i][j] - alloc[i][j];','<b>Need = Max − Allocation</b>. لو انعكست (alloc − max) تطلع أرقام سالبة، وكل الـ processes بتعدي غلط.'],
+ k:['for (int k = 0; k < n; k++)','نلف على الـ processes <b>n مرات</b>، لأن في كل لفة ممكن يخلص process جديد ويفتح المجال لغيره.'],
+ fi:['if (f[i] == 0)','نشيك بس على اللي <b>ما خلصوا</b>.'],
+ fl:['int flag = 0;','نفترض إنه يقدر يخلص، يعني flag = 0.'],
+ cm:['if (need[i][j] > avail[j]) { flag = 1; break; }','لو <b>أي resource</b> يحتاج منه أكثر من المتوفر، فما يقدر يخلص: flag = 1. و<b>break</b> للسرعة بس، لأن ما يحتاج نكمل المقارنة.'],
+ ok:['if (flag == 0)','كل الـ Need ≤ Available، يعني يقدر يخلص.'],
+ ad:['ans[ind++] = i;','نضيفه للـ sequence، وبعدها نزيد ind. انتبهي: <span class="en">ind++</span> يستخدم القيمة القديمة وبعدين يزيد.'],
+ rl:['avail[y] += alloc[i][y];','<b>Work = Work + Allocation</b>: خلص ورجّع اللي كان ماخذه.'],
+ dn:['f[i] = 1;','نعلّمه إنه خلص. لو انحذف السطر، بيتضاف نفس الـ process مرة ثانية، وبعدها ans تمتلي ويطلع <span class="en">ArrayIndexOutOfBoundsException</span>.'],
+ pr:['for (int i = 0; i < n - 1; i++) ... " ->"','يطبع كل العناصر مع سهم، والأخير بدون سهم.']
+};
+const L=[
+ '<span class="kw">public class</span> <span class="ty">BankerAlgorithm</span> {',
+ '  <span class="kw">public static void</span> main(String[] args) {',
+ '    <span class="hot" data-k="nr"><span class="kw">int</span> n = 5; <span class="c">// processes</span>  <span class="kw">int</span> r = 3; <span class="c">// resources</span></span>',
+ '    <span class="hot" data-k="al"><span class="kw">int</span>[][] alloc = {{0,0,1},{3,0,0},{1,0,1},{2,3,2},{0,0,3}};</span>',
+ '    <span class="hot" data-k="mx"><span class="kw">int</span>[][] max   = {{7,6,3},{3,2,2},{8,0,2},{2,1,2},{5,2,3}};</span>',
+ '    <span class="hot" data-k="av"><span class="kw">int</span>[] avail = {2, 3, 2};</span>',
+ '    <span class="hot" data-k="f"><span class="kw">int</span>[] f = <span class="kw">new int</span>[n];</span>',
+ '    <span class="hot" data-k="ans"><span class="kw">int</span>[] ans = <span class="kw">new int</span>[n];  <span class="kw">int</span> ind = 0;</span>',
+ '    <span class="kw">int</span>[][] need = <span class="kw">new int</span>[n][r];',
+ '    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++)',
+ '      <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; r; j++)',
+ '        <span class="hot" data-k="nd">need[i][j] = max[i][j] - alloc[i][j];</span>',
+ '    <span class="kw">int</span> y = 0;',
+ '    <span class="hot" data-k="k"><span class="kw">for</span> (<span class="kw">int</span> k = 0; k &lt; n; k++)</span> {',
+ '      <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {',
+ '        <span class="hot" data-k="fi"><span class="kw">if</span> (f[i] == 0)</span> {',
+ '          <span class="hot" data-k="fl"><span class="kw">int</span> flag = 0;</span>',
+ '          <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; r; j++) {',
+ '            <span class="hot" data-k="cm"><span class="kw">if</span> (need[i][j] &gt; avail[j]) { flag = 1; <span class="kw">break</span>; }</span>',
+ '          }',
+ '          <span class="hot" data-k="ok"><span class="kw">if</span> (flag == 0)</span> {',
+ '            <span class="hot" data-k="ad">ans[ind++] = i;</span>',
+ '            <span class="kw">for</span> (y = 0; y &lt; r; y++)',
+ '              <span class="hot" data-k="rl">avail[y] += alloc[i][y];</span>',
+ '            <span class="hot" data-k="dn">f[i] = 1;</span>',
+ '          }',
+ '        }',
+ '      }',
+ '    }',
+ '    System.out.print(<span class="s">"The SAFE Sequence is as follows\\n"</span>);',
+ '    <span class="hot" data-k="pr"><span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n - 1; i++)</span>',
+ '      System.out.print(<span class="s">" P"</span> + ans[i] + <span class="s">" -&gt;"</span>);',
+ '    System.out.println(<span class="s">" P"</span> + ans[n - 1]);',
+ '  }',
+ '}'];
+$('c8Box').innerHTML=L.map(l=>`<div>${l||' '}</div>`).join('');
+$('c8Box').onclick=e=>{const h=e.target.closest('.hot');if(!h)return;$('c8Box').querySelectorAll('.hot.act').forEach(x=>x.classList.remove('act'));h.classList.add('act');
+ const [t,d]=H[h.dataset.k];const x=$('c8exp');x.innerHTML='';const h3=document.createElement('h3');h3.textContent=t;const p=document.createElement('p');p.innerHTML=d;x.append(h3,p)};
+
+/* ---------- practice ---------- */
+const MCQ=[
+ {q:'Banker\'s algorithm is used for:',o:['Deadlock detection','Deadlock avoidance','Deadlock recovery','CPU scheduling'],a:1,e:'عنوان اللاب: <span class="en">Banker\'s Algorithm for Deadlock Avoidance</span>.'},
+ {q:'The Need matrix is calculated as:',o:['Allocation − Max','Max + Allocation','Max − Allocation','Available − Allocation'],a:2,e:'<span class="en">Need = Max − Allocation</span>.'},
+ {q:'With n processes and m resource types, Available is:',o:['An array of length m','An n × m matrix','An array of length n','An m × m matrix'],a:0,e:'Available فيها قيمة وحدة لكل نوع resource، فطولها <b>m</b>.'},
+ {q:'In the Safety algorithm, Work is initialized to:',o:['0','Max','Allocation','Available'],a:3,e:'الخطوة 1: <span class="en">Work = Available</span>.'},
+ {q:'When a process Pi can finish, the algorithm sets:',o:['Work = Work − Allocation_i','Work = Work + Allocation_i','Work = Work + Need_i','Work = Max_i'],a:1,e:'يخلص ويرجّع اللي معه: <span class="en">Work = Work + Allocation</span>.'},
+ {q:'The system is in a safe state if:',o:['Finish[i] == true for all i','At least one process can finish','Available > 0','Need == 0 for all processes'],a:0,e:'لازم <b>كل</b> الـ processes تقدر تخلص بترتيب معين.'},
+ {q:'A request from a process is granted only if:',o:['Request ≤ Max only','Request ≤ Need and Request ≤ Available (and the new state is safe)','Request ≤ Allocation','Request > Available'],a:1,e:'الشرطين اللي في المانول: ≤ Need و≤ Available، وبعدها لازم الحالة الجديدة تطلع safe.'},
+ {q:'P0 Alloc(1,0) Max(3,1); P1 Alloc(1,1) Max(2,2); Available(1,1). The safe sequence (scanning P0 then P1) is:',o:['P0 → P1','No safe sequence','P1 → P0','P0 only'],a:2,e:'Need: P0 = (2,1)، وP1 = (1,1). Work = (1,1). P0: 2 &gt; 1 ✗. P1: (1,1) ≤ (1,1) ✓، فـ Work = (2,2). P0: (2,1) ≤ (2,2) ✓. الترتيب: <b>P1 → P0</b>.'},
+];
+const FILL=[
+ {pre:'need[i][j] = max[i][j] ',post:' alloc[i][j];',a:['-'],e:'<span class="en">Need = Max − Allocation</span>.'},
+ {pre:'if (need[i][j] ',post:' avail[j]) { flag = 1; break; }',a:['>'],e:'إذا يحتاج <b>أكثر</b> من المتوفر، ما يقدر يخلص.'},
+ {pre:'avail[y] ',post:' alloc[i][y];',a:['+='],e:'يرجّع الـ resources: <b>+=</b>.'},
+ {pre:'ans[',post:'] = i;',a:['ind++'],e:'نحط i في المكان ind، وبعدها نزيد ind.'},
+ {pre:'f[i] = ',post:';',a:['1'],e:'نعلّمه إنه خلص.'},
+ {pre:'if (f[i] == ',post:') {',a:['0'],e:'نشيك بس على اللي ما خلصوا.'},
+ {pre:'int[][] need = new int[n][',post:'];',a:['r'],e:'n صف (processes) × <b>r</b> عمود (resources).'},
+];
+const OUT=[
+ {t:'// manual code as is:\n// alloc = {{0,0,1},{3,0,0},{1,0,1},{2,3,2},{0,0,3}}\n// max   = {{7,6,3},{3,2,2},{8,0,2},{2,1,2},{5,2,3}}\n// avail = {2,3,2}',o:[' P0 -> P1 -> P2 -> P3 -> P4',' P1 -> P3 -> P4 -> P0 -> P2',' P1 -> P3 -> P0 -> P2 -> P4',' P3 -> P1 -> P4 -> P0 -> P2'],a:1,e:'اللفة الأولى: P1 ✓ (Work = 5 3 2)، وP2 ✗ (7 &gt; 5)، وP3 ✓ (7 6 4)، وP4 ✓ (7 6 7). اللفة الثانية: P0 ✓، بعده P2 ✓. شغّلته على Java فعلياً.'},
+ {t:'// same matrices, but:\nint[] avail = {10, 10, 10};',o:[' P1 -> P3 -> P4 -> P0 -> P2',' P0 -> P1 -> P2 -> P3 -> P4',' P4 -> P3 -> P2 -> P1 -> P0','Unsafe'],a:1,e:'كل الـ Need ≤ 10، فالكل يعدي من اللفة الأولى بالترتيب: <b>P0 → P1 → P2 → P3 → P4</b>.'},
+ {t:'int n = 2, r = 2;\nalloc = {{1,0},{0,1}};\nmax   = {{3,2},{2,3}};\navail = {1,1};',o:[' P0 -> P1',' P1 -> P0',' P0 -> P0','Prints: System is unsafe'],a:2,e:'Need: P0 = (2,2) وP1 = (2,2)، وكلها &gt; (1,1)، فما أحد يخلص. والكود ما يتحقق من unsafe، فـ ans تبقى أصفار ويطبع <b>P0 -&gt; P0</b>. شغّلته على Java فعلياً.'},
+ {t:'// manual code data:\nSystem.out.println(need[3][1]);',o:['1','0','-2','3'],a:2,e:'need[3][1] = max[3][1] − alloc[3][1] = 1 − 3 = <b>−2</b>. وهذا خطأ في بيانات المانول.'},
+];
+const ERR=[
+ {code:'need[i][j] = alloc[i][j] - max[i][j];',o:['Compile error','Runtime error','Logic error: Need becomes negative, every process passes','No effect'],a:2,e:'كل Need تصير ≤ 0، فكل process يعدي على طول، والنتيجة غلط. يتكمبل ويشتغل عادي، فهو <b>logic error</b>.'},
+ {code:'if (flag == 0) {\n  ans[ind++] = i;\n  for (y = 0; y < r; y++) avail[y] += alloc[i][y];\n  // f[i] = 1;   (removed)\n}',o:['Works the same','ArrayIndexOutOfBoundsException','Infinite loop','Compile error'],a:1,e:'نفس الـ process ينضاف أكثر من مرة لين <span class="en">ind</span> يتعدى n. جربته وطلع <span class="en">Index 5 out of bounds for length 5</span>.'},
+ {code:'avail[y] -= alloc[i][y];',o:['Correct','Logic error: resources shrink instead of being released','Compile error','Runtime error'],a:1,e:'المفروض الـ process <b>يرجّع</b> الـ resources (+=). هنا تنقص، فالنتيجة غلط.'},
+ {code:'for (int j = 0; j < r; j++) {\n  if (need[i][j] > avail[j]) { flag = 1; }   // no break\n}',o:['Wrong result','Compile error','Same result, just a few extra comparisons','Runtime error'],a:2,e:'الـ <b>break</b> للسرعة بس. بدونه flag تبقى 1، والنتيجة نفسها.'},
+];
+const TABS=[['mcq','اختياري'],['calc','حسابات'],['fill','املئي الفراغ'],['out','توقعي الـ Output'],['err','وين الخطأ']];
+let tab='mcq',ans={},ansC={};
+try{ans=JSON.parse(localStorage.getItem('os8')||'{}');ansC=JSON.parse(localStorage.getItem('os8c')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('os8',JSON.stringify(ans));localStorage.setItem('os8c',JSON.stringify(ansC))}catch(e){}score()}
+function score(){const tot=MCQ.length+FILL.length+OUT.length+ERR.length;const k=Object.keys(ans).filter(x=>x[0]!=='c'),ok=k.filter(x=>ans[x]).length;const c=Object.keys(ans).filter(x=>x[0]==='c'),cok=c.filter(x=>ans[x]).length;
+ $('p8sc').textContent=`${ok} / ${tot}`;$('p8scd').textContent=`جاوبتي ${k.length} من ${tot}`+(c.length?` · مسائل الحسابات: ${cok} صح من ${c.length}`:'')}
+function opts(id,list,a){return `<div class="opts" data-q="${id}" data-a="${a}">${list.map((o,i)=>`<button data-i="${i}">${String.fromCharCode(97+i)}) ${esc(o)}</button>`).join('')}</div>`}
+let CD=null,cid=0;
+function newCalc(){CD=randD(4,3);cid++}
+function calcHTML(){if(!CD)newCalc();const m=3;
+ return `<p class="lead">احسبي <b>Need</b>، وبعدها اكتبي <b>safe sequence</b>، مثلاً <span class="en">P1 P3 P0 P2</span>. أي sequence صحيح ينقبل.</p>
+ <div class="q calc"><div class="scroll"><table class="bk"><tr><th rowspan="2">Process</th><th colspan="${m}">Allocation</th><th colspan="${m}">Max</th><th colspan="${m}">Need</th></tr><tr>${[0,1,2].map(()=>CD.res.map(r=>`<th>${r}</th>`).join('')).join('')}</tr>
+ ${CD.names.map((nm,i)=>`<tr><td><b>${nm}</b></td>${CD.alloc[i].map(v=>`<td>${v}</td>`).join('')}${CD.max[i].map(v=>`<td>${v}</td>`).join('')}${CD.res.map((_,j)=>`<td><input inputmode="numeric" data-ci="${i}" data-cj="${j}" aria-label="${nm} need ${CD.res[j]}"></td>`).join('')}</tr>`).join('')}
+ <tr><td><b>Available</b></td>${CD.avail.map(v=>`<td>${v}</td>`).join('')}<td colspan="${2*m}"></td></tr></table></div>
+ <div class="row2" style="margin-top:12px;align-items:center;gap:10px"><label>Safe sequence: <input id="c8seq" style="width:12em;font:600 16px 'JetBrains Mono';padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="P1 P3 P0 P2" autocomplete="off"></label></div>
+ <div class="row2" style="margin-top:14px"><button class="pri" id="c8Chk">تحقق</button><button id="c8Sol">اعرضي الحل</button><button id="c8New">مسألة جديدة</button></div>
+ <div class="fb" id="c8Fb"></div><div id="c8W" class="seen"></div></div>`}
+function validSeq(str){const ids=(str.match(/\d+/g)||[]).map(Number);const n=CD.names.length;if(ids.length!==n||new Set(ids).size!==n||ids.some(i=>i<0||i>=n))return{ok:false,why:`لازم تكتبين كل الـ processes مرة وحدة (${n} processes).`};
+ const need=needOf(CD);let w=[...CD.avail];for(const i of ids){if(need[i].some((v,j)=>v>w[j]))return{ok:false,why:`عند P${i}: Need = <span class="en">[${need[i].join(', ')}]</span> أكبر من Work = <span class="en">[${w.join(', ')}]</span>.`};w=w.map((v,j)=>v+CD.alloc[i][j])}return{ok:true}}
+function trace(){const s=safety(clone(CD));return s.ev.map(e=>`P${e.i}: Need <span class="en">[${e.need.join(', ')}]</span> ≤ Work <span class="en">[${e.before.join(', ')}]</span>؟ `+(e.ok?`✓ ← Work = <span class="en">[${e.after.join(', ')}]</span>`:'✗')).join('<br>')+`<br><b>الترتيب بطريقة الكود: ${s.seq.map(i=>'P'+i).join(' → ')}</b>`}
+function calcCheck(){const need=needOf(CD);let bad=0;document.querySelectorAll('#p8pane [data-ci]').forEach(inp=>{const ok=inp.value.trim()!==''&&+inp.value===need[+inp.dataset.ci][+inp.dataset.cj];inp.style.borderColor=ok?'var(--ok)':'var(--bad)';if(!ok)bad++});
+ const v=validSeq($('c8seq').value);$('c8seq').style.borderColor=v.ok?'var(--ok)':'var(--bad)';
+ const fb=$('c8Fb');fb.innerHTML=(bad?`<b class="n">${bad} خانة Need غلط.</b> `:'<b class="y">الـ Need صح.</b> ')+(v.ok?'<b class="y">والـ sequence صحيح ✓</b>':`<b class="n">الـ sequence غلط:</b> ${v.why}`);fb.classList.add('show');$('c8W').innerHTML=trace();
+ if(!('c'+cid in ans)){ans['c'+cid]=!bad&&v.ok;save()}}
+function calcSol(){if(!('c'+cid in ans)){ans['c'+cid]=false;save()}const need=needOf(CD);document.querySelectorAll('#p8pane [data-ci]').forEach(inp=>{inp.value=need[+inp.dataset.ci][+inp.dataset.cj];inp.style.borderColor=''});$('c8seq').value=safety(clone(CD)).seq.map(i=>'P'+i).join(' ');$('c8W').innerHTML=trace()}
+const SET={m:MCQ,o:OUT,e:ERR,f:FILL};
+function render(){$('p8tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'sel':''}">${n}</button>`).join('');let h='';
+ if(tab==='mcq')h=MCQ.map((q,i)=>`<div class="q"><p class="qt">Q${i+1}. ${esc(q.q)}</p>${opts('m'+i,q.o,q.a)}<div class="fb" id="f8m${i}"></div></div>`).join('');
+ if(tab==='calc')h=calcHTML();
+ if(tab==='fill')h=`<p class="lead">اكتبي الناقص بالضبط ثم اضغطي تحقق.</p>`+FILL.map((q,i)=>`<div class="q"><div class="out">${esc(q.pre)}<input class="blank" id="b8f${i}x" aria-label="blank ${i+1}" autocomplete="off" spellcheck="false">${esc(q.post)}</div><div class="row2"><button data-f="${i}">تحقق</button></div><div class="fb" id="f8f${i}"></div></div>`).join('');
+ if(tab==='out')h=`<p class="lead">كود المانول نفسه. وش يطبع؟</p>`+OUT.map((q,i)=>`<div class="q"><div class="out">${esc(q.t)}</div>${opts('o'+i,q.o,q.a)}<div class="fb" id="f8o${i}"></div></div>`).join('');
+ if(tab==='err')h=`<p class="lead">وش يصير لو غيّرنا السطر كذا؟</p>`+ERR.map((q,i)=>`<div class="q"><div class="out">${esc(q.code)}</div>${opts('e'+i,q.o,q.a)}<div class="fb" id="f8e${i}"></div></div>`).join('');
+ $('p8pane').innerHTML=h;restore()}
+function mark(id,c){const box=$('p8pane').querySelector(`.opts[data-q="${id}"]`);if(!box)return;const a=+box.dataset.a;
+ [...box.children].forEach((b,j)=>{b.classList.toggle('right',j===a);b.classList.toggle('wrong',j===c&&j!==a)});
+ const fb=$('f8'+id);fb.innerHTML=(c===a?'<b class="y">صح. </b>':'<b class="n">غلط. </b>')+SET[id[0]][+id.slice(1)].e;fb.classList.add('show')}
+function showF(i,ok){const fb=$('f8f'+i);fb.innerHTML=(ok?'<b class="y">صح. </b>':`<b class="n">غلط. </b>الجواب: <span class="en">${esc(FILL[i].a[0])}</span>. `)+FILL[i].e;fb.classList.add('show')}
+function restore(){for(const [k,v] of Object.entries(ans)){if(k[0]==='c')continue;if(k[0]==='f'){const i=+k.slice(1),inp=$('b8f'+i+'x');if(!inp)continue;inp.value=v?FILL[i].a[0]:'';inp.className='blank '+(v?'right':'wrong');showF(i,v)}else if(ansC[k]!=null)mark(k,ansC[k])}}
+$('p8tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
+$('p8pane').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='c8Chk')return calcCheck();if(b.id==='c8Sol')return calcSol();if(b.id==='c8New'){newCalc();return render()}
+ if(b.dataset.f!=null){const i=+b.dataset.f,inp=$('b8f'+i+'x'),v=inp.value.trim();if(!v)return;const ok=FILL[i].a.includes(v);ans['f'+i]=ok;inp.className='blank '+(ok?'right':'wrong');showF(i,ok);save();return}
+ const box=b.closest('.opts');if(!box)return;const id=box.dataset.q;if(id in ans)return;const c=+b.dataset.i;ans[id]=c===+box.dataset.a;ansC[id]=c;mark(id,c);save()};
+$('p8pane').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.classList.contains('blank'))$('p8pane').querySelector(`[data-f="${t.id.slice(3,-1)}"]`).click();else if(t.closest('.calc'))calcCheck()});
+$('p8rst').onclick=()=>{ans={};ansC={};try{localStorage.removeItem('os8');localStorage.removeItem('os8c')}catch(e){}render();score()};
+render();score();
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const COL=['#1240e0','#e6261f','#00a05a','#b86e00','#7b3fe4','#0a8fa8','#c2185b','#5d6b00'];
+const NAME={first:'First Fit',best:'Best Fit',worst:'Worst Fit'};
+function fit(mode,B,P){const b=[...B],alloc=P.map(()=>-1),ev=[],parts=B.map(()=>[]);
+ P.forEach((p,i)=>{const cand=b.map((v,j)=>v>=p?j:-1).filter(j=>j>=0);let idx=-1;
+  if(cand.length){if(mode==='first')idx=cand[0];else idx=cand.reduce((a,j)=>mode==='best'?(b[j]<b[a]?j:a):(b[j]>b[a]?j:a),cand[0])}
+  const before=[...b];if(idx>=0){alloc[i]=idx;b[idx]-=p;parts[idx].push(i)}
+  ev.push({i,p,cand,idx,before,after:[...b],parts:parts.map(x=>[...x])})});
+ return{alloc,ev,left:b}}
+function parse(str){return (str.match(/\d+/g)||[]).map(Number).filter(v=>v>0&&v<=9999).slice(0,8)}
+let mode='best',B=[100,500,200,300,600],P=[212,417,112,426],S,shown=0;
+function recompute(){S=fit(mode,B,P);shown=0;draw()}
+function draw(){const e=shown?S.ev[shown-1]:null;const parts=e?e.parts:B.map(()=>[]);const cur=e?e.after:B;
+ $('m9mem').innerHTML=B.map((sz,j)=>{const segs=parts[j].map(i=>`<div style="width:${P[i]/sz*100}%;background:${COL[i%COL.length]}">P${i+1} · ${P[i]}</div>`).join('');
+  return `<div class="blk ${e&&e.cand.includes(j)?(e.idx===j?'pick':'cand'):''}"><div class="nm">Block ${j+1}<small>${sz}</small></div><div class="bar" style="width:${Math.max(18,sz/Math.max(...B)*100)}%">${segs}<div class="left" style="flex:1">${cur[j]?'free '+cur[j]:''}</div></div></div>`}).join('');
+ $('m9q').innerHTML=P.map((p,i)=>{const d=shown>i;const na=d&&S.alloc[i]===-1;return `<span class="${d?'done':''} ${na?'na':''}" style="background:${COL[i%COL.length]}">P${i+1} · ${p}</span>`}).join('');
+ if(!e)$('m9why').innerHTML='اضغطي <b>خطوة</b>.';
+ else{const c=e.cand.map(j=>`Block ${j+1} (${e.before[j]})`).join('، ');
+  $('m9why').innerHTML=!e.cand.length?`<b>P${e.i+1} (${e.p})</b>: ولا block يكفيه. الأحجام الفاضية: <span class="en">${e.before.join(', ')}</span>. ← <b>Not Allocated</b>.`+(e.before.reduce((a,b)=>a+b,0)>=e.p?` مع إن المجموع <span class="en">${e.before.reduce((a,b)=>a+b,0)}</span> يكفي، لكنه مو متصل، وهذا <b>external fragmentation</b>.`:'')
+  :`<b>P${e.i+1} (${e.p})</b>: الـ blocks اللي تكفيه: ${c}. `+(mode==='first'?`<b>First Fit</b> ياخذ أول واحد بالترتيب`:mode==='best'?`<b>Best Fit</b> ياخذ <b>أصغر</b> واحد منها`:`<b>Worst Fit</b> ياخذ <b>أكبر</b> واحد منها`)+` ← <b>Block ${e.idx+1}</b>، والباقي فيه <span class="en">${e.before[e.idx]} − ${e.p} = ${e.after[e.idx]}</span>.`}
+ $('m9res').innerHTML=P.map((p,i)=>`<tr><td>${i+1}</td><td>${p}</td><td>${shown>i?(S.alloc[i]>=0?S.alloc[i]+1:'Not Allocated'):''}</td></tr>`).join('');
+ if(shown===S.ev.length&&shown){$('m9cmp').hidden=false;$('m9cmp').innerHTML=['first','best','worst'].map(m=>{const r=fit(m,B,P);const na=r.alloc.filter(a=>a<0).length;
+  return `<div style="${m===mode?'border-color:var(--co2)':''}"><h3>${NAME[m]}</h3><p>Blocks: ${r.alloc.map(a=>a>=0?a+1:'—').join(' ')}</p><p>${na?`Not allocated: ${na}`:'All allocated ✓'}</p><p>Free: ${r.left.join(' ')}</p></div>`}).join('')}
+ else $('m9cmp').hidden=true}
+function setMode(m){mode=m;[...$('m9modes').children].forEach(b=>b.classList.toggle('sel',b.dataset.m===m));recompute()}
+$('m9modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+function readIn(){const b=parse($('m9b').value),p=parse($('m9p').value);if(b.length&&p.length){B=b;P=p;recompute()}}
+$('m9b').addEventListener('input',readIn);$('m9p').addEventListener('input',readIn);
+$('m9man').onclick=()=>{$('m9b').value='100, 500, 200, 300, 600';$('m9p').value='212, 417, 112, 426';readIn()};
+function randBP(){const b=Array.from({length:rnd(4,5)},()=>rnd(2,12)*50),p=Array.from({length:rnd(3,4)},()=>rnd(5,45)*10);return[b,p]}
+$('m9rnd').onclick=()=>{const[b,p]=randBP();$('m9b').value=b.join(', ');$('m9p').value=p.join(', ');readIn()};
+$('m9step').onclick=()=>{if(shown<S.ev.length){shown++;draw()}};$('m9all').onclick=()=>{shown=S.ev.length;draw()};$('m9rst').onclick=()=>{shown=0;draw()};
+recompute();
+
+/* ---------- code ---------- */
+const H={
+ sig:['static void bestFit(int blockSize[], int m, int processSize[], int n)','m = عدد الـ <b>blocks</b>، وn = عدد الـ <b>processes</b>.'],
+ arr:['int allocation[] = new int[n];','لكل process: <b>رقم الـ block</b> اللي انحط فيه.'],
+ init:['allocation[i] = -1;','<b>−1</b> يعني "ما انحط في أي block". لازم نسويها، لأن Java تبدأ المصفوفة بأصفار، و0 رقم block حقيقي.'],
+ idx:['int bestIdx = -1;','للحين ما لقينا block مناسب.'],
+ cond:['if (blockSize[j] >= processSize[i])','الـ block <b>يكفي</b> الـ process، وتشمل المساواة.'],
+ first1:['if (bestIdx == -1) bestIdx = j;','أول block يكفي، فنعتبره الأفضل مبدئياً.'],
+ best:['else if (blockSize[bestIdx] > blockSize[j]) bestIdx = j;','<b>Best</b>: لو لقينا block أصغر من اللي عندنا (وهو يكفي)، ناخذه.'],
+ worst:['else if (blockSize[wstIdx] < blockSize[j]) wstIdx = j;','<b>Worst</b>: لو لقينا block أكبر، ناخذه. الفرق الوحيد عن Best هو اتجاه علامة المقارنة.'],
+ ff:['allocation[i] = j; blockSize[j] -= processSize[i]; break;','<b>First</b>: أول ما نلقى block يكفي ناخذه ونطلع بـ <b>break</b>. بدون break بيكمل ويغيّر رأيه، فيصير "Last Fit"، وبعد ممكن يحجز في أكثر من block.'],
+ found:['if (bestIdx != -1)','لقينا block. لو ما لقينا، allocation تبقى −1.'],
+ set:['allocation[i] = bestIdx;','نسجل رقم الـ block للـ process.'],
+ red:['blockSize[bestIdx] -= processSize[i];','<b>نقص حجم الـ block</b> بمقدار الـ process، والباقي يقدر ياخذه process ثاني.'],
+ pr:['System.out.print(allocation[i] + 1);','<b>+1</b> لأن الـ index يبدأ من 0، وأرقام الـ blocks تنطبع من 1.'],
+ na:['else System.out.print("Not Allocated");','إذا allocation = −1.'],
+ drv:['int blockSize[] = {100, 500, 200, 300, 600};','بيانات المانول. و<span class="en">m = blockSize.length</span>.']
+};
+function lines(m){const v=m==='worst'?'wstIdx':'bestIdx',fn=m==='first'?'firstFit':m==='best'?'bestFit':'worstFit';
+ const head=[
+ `<span class="kw">static void</span> <span class="hot" data-k="sig">${fn}(<span class="kw">int</span> blockSize[], <span class="kw">int</span> m, <span class="kw">int</span> processSize[], <span class="kw">int</span> n)</span> {`,
+ `  <span class="hot" data-k="arr"><span class="kw">int</span> allocation[] = <span class="kw">new int</span>[n];</span>`,
+ `  <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; allocation.length; i++)`,
+ `    <span class="hot" data-k="init">allocation[i] = -1;</span>`,
+ `  <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {`];
+ const body=m==='first'?[
+ `    <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; m; j++) {`,
+ `      <span class="hot" data-k="cond"><span class="kw">if</span> (blockSize[j] &gt;= processSize[i])</span> {`,
+ `        <span class="hot" data-k="ff">allocation[i] = j;</span>`,
+ `        blockSize[j] -= processSize[i];`,
+ `        <span class="kw">break</span>;`,
+ `      }`,
+ `    }`]:[
+ `    <span class="hot" data-k="idx"><span class="kw">int</span> ${v} = -1;</span>`,
+ `    <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; m; j++) {`,
+ `      <span class="hot" data-k="cond"><span class="kw">if</span> (blockSize[j] &gt;= processSize[i])</span> {`,
+ `        <span class="hot" data-k="first1"><span class="kw">if</span> (${v} == -1)</span>`,
+ `          ${v} = j;`,
+ m==='best'?`        <span class="hot" data-k="best"><span class="kw">else if</span> (blockSize[${v}] &gt; blockSize[j])</span>`:`        <span class="hot" data-k="worst"><span class="kw">else if</span> (blockSize[${v}] &lt; blockSize[j])</span>`,
+ `          ${v} = j;`,
+ `      }`,
+ `    }`,
+ `    <span class="hot" data-k="found"><span class="kw">if</span> (${v} != -1)</span> {`,
+ `      <span class="hot" data-k="set">allocation[i] = ${v};</span>`,
+ `      <span class="hot" data-k="red">blockSize[${v}] -= processSize[i];</span>`,
+ `    }`];
+ const tail=[
+ `  }`,
+ `  System.out.println(<span class="s">"\\nProcess No.\\tProcess Size\\tBlock no."</span>);`,
+ `  <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {`,
+ `    System.out.print(<span class="s">" "</span> + (i+1) + <span class="s">"\\t\\t"</span> + processSize[i] + <span class="s">"\\t\\t"</span>);`,
+ `    <span class="kw">if</span> (allocation[i] != -1)`,
+ `      <span class="hot" data-k="pr">System.out.print(allocation[i] + 1);</span>`,
+ `    <span class="hot" data-k="na"><span class="kw">else</span> System.out.print(<span class="s">"Not Allocated"</span>);</span>`,
+ `    System.out.println();`,
+ `  }`,
+ `}`,
+ `<span class="kw">public static void</span> main(String[] args) {`,
+ `  <span class="hot" data-k="drv"><span class="kw">int</span> blockSize[] = {100, 500, 200, 300, 600};</span>`,
+ `  <span class="kw">int</span> processSize[] = {212, 417, 112, 426};`,
+ `  ${fn}(blockSize, blockSize.length, processSize, processSize.length);`,
+ `}`];
+ return head.concat(body,tail)}
+let cmode='best';
+function drawCode(){$('c9Box').innerHTML=lines(cmode).map(l=>`<div>${l||' '}</div>`).join('');[...$('c9modes').children].forEach(b=>b.classList.toggle('sel',b.dataset.m===cmode))}
+$('c9modes').onclick=e=>{const b=e.target.closest('button');if(b){cmode=b.dataset.m;drawCode()}};
+$('c9Box').onclick=e=>{const h=e.target.closest('.hot');if(!h)return;$('c9Box').querySelectorAll('.hot.act').forEach(x=>x.classList.remove('act'));h.classList.add('act');
+ const [t,d]=H[h.dataset.k];const x=$('c9exp');x.innerHTML='';const h3=document.createElement('h3');h3.textContent=t;const p=document.createElement('p');p.innerHTML=d;x.append(h3,p)};
+drawCode();
+
+/* ---------- practice ---------- */
+const MCQ=[
+ {q:'Best Fit allocates:',o:['The first hole that is big enough','The largest hole','The smallest hole that is big enough','The hole closest to the OS'],a:2,e:'<b>Best</b>: أصغر hole يكفي، يعني أقرب حجم للـ process.'},
+ {q:'Worst Fit allocates:',o:['The largest sufficient free partition','The smallest sufficient partition','The first sufficient partition','A random partition'],a:0,e:'<b>Worst</b>: أكبر partition يكفي.'},
+ {q:'Which algorithm must search the entire list of free partitions?',o:['First Fit only','Best Fit (and Worst Fit)','None of them','First Fit and Best Fit'],a:1,e:'Best وWorst لازم يشوفون كل الـ holes عشان يعرفون الأصغر أو الأكبر. أما First فيوقف عند أول واحد.'},
+ {q:'A "hole" is:',o:['A process waiting for memory','A block of available memory','A page fault','An allocated partition'],a:1,e:'<span class="en">Hole – block of available memory</span>.'},
+ {q:'A process using a partition larger than it needs causes:',o:['External fragmentation','Internal fragmentation','Deadlock','Thrashing'],a:1,e:'المساحة الضايعة <b>داخل</b> الـ partition هي <b>internal fragmentation</b>.'},
+ {q:'"Total memory space exists to satisfy a request, but it is not contiguous" describes:',o:['Internal fragmentation','Paging','External fragmentation','Compaction'],a:2,e:'هذا تعريف المانول لـ <b>external fragmentation</b> في variable partitioning.'},
+ {q:'In fixed partitioning, the number of partitions gives:',o:['The page size','The degree of multiprogramming','The number of holes','The CPU burst'],a:1,e:'<span class="en">The number of fixed partitions gives the degree of multiprogramming.</span>'},
+ {q:'Manual example (blocks 100, 500, 200, 300, 600; processes 212, 417, 112, 426). With Worst Fit, process 4 (426) is:',o:['Allocated to block 5','Allocated to block 2','Not Allocated','Allocated to block 4'],a:2,e:'بعد ما ينحطون الثلاثة الأوليين، الفاضي: 100، 83، 200، 300، 276، وولا واحد يكفي 426 ← <b>Not Allocated</b>.'},
+];
+const FILL=[
+ {pre:'allocation[i] = ',post:';   // initially no block is assigned',a:['-1'],e:'<b>−1</b> = ما انحط.'},
+ {pre:'if (blockSize[j] ',post:' processSize[i])',a:['>='],e:'<b>&gt;=</b>: يكفيه، وتشمل المساواة.'},
+ {pre:'else if (blockSize[bestIdx] ',post:' blockSize[j])   // Best Fit',a:['>'],e:'Best: الحالي أكبر من الجديد، فناخذ الجديد لأنه أصغر.'},
+ {pre:'else if (blockSize[wstIdx] ',post:' blockSize[j])   // Worst Fit',a:['<'],e:'Worst: الحالي أصغر من الجديد، فناخذ الجديد لأنه أكبر.'},
+ {pre:'blockSize[bestIdx] ',post:' processSize[i];',a:['-='],e:'ننقص حجم الـ block.'},
+ {pre:'System.out.print(allocation[i] ',post:');',a:['+ 1','+1'],e:'نطبع رقم الـ block من 1.'},
+ {pre:'allocation[i] = j; blockSize[j] -= processSize[i]; ',post:';   // First Fit',a:['break'],e:'First Fit يوقف عند أول block يكفي.'},
+];
+const OUT=[
+ {t:'bestFit({100, 500, 200, 300, 600}, {212, 417, 112, 426})\n// Block no. column?',o:['2 5 2 NA','4 2 3 5','5 2 5 NA','4 2 5 3'],a:1,e:'نفس مخرجات المانول: <b>4، 2، 3، 5</b>.'},
+ {t:'worstFit({100, 500, 200, 300, 600}, {212, 417, 112, 426})\n// Block no. column?',o:['5 2 5 Not Allocated','5 5 2 Not Allocated','4 2 3 5','5 2 3 4'],a:0,e:'نفس مخرجات المانول: <b>5، 2، 5، Not Allocated</b>.'},
+ {t:'firstFit({100, 500, 200, 300, 600}, {212, 417, 112, 426})\n// Block no. column?',o:['2 5 2 Not Allocated','2 5 3 4','4 2 3 5','1 2 3 4'],a:0,e:'212 ← B2 (يصير 288)، و417 ← B5 (183)، و112 ← B2 (176)، و426 ← ما فيه. شغّلته على Java فعلياً.'},
+ {t:'bestFit({40, 10, 30, 60}, {10, 25, 35, 50})\n// Block no. column?',o:['1 1 4 NA','2 3 1 4','4 4 1 NA','2 1 3 4'],a:1,e:'10 ← B2 (10، بالضبط)، و25 ← B3 (30)، و35 ← B1 (40)، و50 ← B4 (60). شغّلته على Java فعلياً.'},
+];
+const ERR=[
+ {code:'if (blockSize[j] > processSize[i])   // instead of >=',o:['Compile error','Exact-size fits are skipped (logic error)','Runtime error','No difference ever'],a:1,e:'الـ block اللي يساوي الـ process بالضبط ما ينختار، وهذا <b>logic error</b>.'},
+ {code:'if (bestIdx != -1) {\n  allocation[i] = bestIdx;\n  // blockSize[bestIdx] -= processSize[i];   (removed)\n}',o:['Works the same','Block size never shrinks: many processes fit in the same block','Compile error','ArrayIndexOutOfBoundsException'],a:1,e:'الـ block يبقى بحجمه الأصلي، فيتحط فيه processes أكثر من سعته، والنتيجة غلط.'},
+ {code:'int allocation[] = new int[n];\n// (loop that sets allocation[i] = -1 removed)',o:['Compile error','Unallocated processes print as Block 1','Runtime error','Prints Not Allocated correctly'],a:1,e:'القيمة الابتدائية <b>0</b> مو −1، فالشرط <span class="en">!= -1</span> يتحقق، وينطبع <span class="en">0 + 1 = 1</span>.'},
+ {code:'// First Fit without break:\nif (blockSize[j] >= processSize[i]) {\n  allocation[i] = j;\n  blockSize[j] -= processSize[i];\n}',o:['Same as First Fit','Process may be subtracted from several blocks (wrong result)','Compile error','Same as Best Fit'],a:1,e:'يكمل اللوب وينقص من <b>كل</b> block يكفي، ويسجل آخر واحد. والنتيجة غلط.'},
+];
+const TABS=[['mcq','اختياري'],['calc','حسابات'],['fill','املئي الفراغ'],['out','توقعي الـ Output'],['err','وين الخطأ']];
+let tab='mcq',ans={},ansC={};
+try{ans=JSON.parse(localStorage.getItem('os9')||'{}');ansC=JSON.parse(localStorage.getItem('os9c')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('os9',JSON.stringify(ans));localStorage.setItem('os9c',JSON.stringify(ansC))}catch(e){}score()}
+function score(){const tot=MCQ.length+FILL.length+OUT.length+ERR.length;const k=Object.keys(ans).filter(x=>x[0]!=='c'),ok=k.filter(x=>ans[x]).length;const c=Object.keys(ans).filter(x=>x[0]==='c'),cok=c.filter(x=>ans[x]).length;
+ $('p9sc').textContent=`${ok} / ${tot}`;$('p9scd').textContent=`جاوبتي ${k.length} من ${tot}`+(c.length?` · مسائل الحسابات: ${cok} صح من ${c.length}`:'')}
+function opts(id,list,a){return `<div class="opts" data-q="${id}" data-a="${a}">${list.map((o,i)=>`<button data-i="${i}">${String.fromCharCode(97+i)}) ${esc(o)}</button>`).join('')}</div>`}
+let CQ=null,cid=0;
+function newCalc(){let b,p,m;do{[b,p]=randBP();m=['first','best','worst'][rnd(0,2)]}while(['first','best','worst'].filter(x=>x!==m).every(x=>fit(x,b,p).alloc.join()===fit(m,b,p).alloc.join()));CQ={b,p,m};cid++}
+function calcHTML(){if(!CQ)newCalc();
+ return `<p class="lead">طبّقي <b>${NAME[CQ.m]}</b>. اكتبي رقم الـ block لكل process، أو <b>0</b> إذا Not Allocated.</p>
+ <div class="q calc"><div class="out">blockSize[]   = {${CQ.b.join(', ')}}\nprocessSize[] = {${CQ.p.join(', ')}}</div>
+ <div class="scroll"><table class="gin"><thead><tr><th>Process</th><th>Size</th><th>Block no.</th></tr></thead><tbody>${CQ.p.map((s,i)=>`<tr><td>${i+1}</td><td>${s}</td><td><input inputmode="numeric" data-c9="${i}" aria-label="process ${i+1} block"></td></tr>`).join('')}</tbody></table></div>
+ <div class="row2" style="margin-top:14px"><button class="pri" id="c9Chk">تحقق</button><button id="c9Sol">اعرضي الحل</button><button id="c9New">مسألة جديدة</button></div>
+ <div class="fb" id="c9Fb"></div><div id="c9W" class="seen"></div></div>`}
+function trace9(){const r=fit(CQ.m,CQ.b,CQ.p);return r.ev.map(e=>`P${e.i+1} (${e.p}): يكفيه ${e.cand.length?e.cand.map(j=>`B${j+1}=${e.before[j]}`).join('، '):'ولا واحد'} ← <b>${e.idx>=0?'B'+(e.idx+1)+` (يبقى ${e.after[e.idx]})`:'Not Allocated'}</b>`).join('<br>')}
+function calcCheck(){const r=fit(CQ.m,CQ.b,CQ.p);let bad=0;document.querySelectorAll('#p9pane [data-c9]').forEach(inp=>{const want=r.alloc[+inp.dataset.c9]+1;const ok=inp.value.trim()!==''&&+inp.value===want;inp.className=ok?'right':'wrong';if(!ok)bad++});
+ const fb=$('c9Fb');fb.innerHTML=bad?`<b class="n">${bad} غلط.</b> شوفي التتبع تحت.`:'<b class="y">كله صح!</b>';fb.classList.add('show');$('c9W').innerHTML=trace9();
+ if(!('c'+cid in ans)){ans['c'+cid]=!bad;save()}}
+function calcSol(){if(!('c'+cid in ans)){ans['c'+cid]=false;save()}const r=fit(CQ.m,CQ.b,CQ.p);document.querySelectorAll('#p9pane [data-c9]').forEach(inp=>{inp.value=r.alloc[+inp.dataset.c9]+1;inp.className=''});$('c9W').innerHTML=trace9()}
+const SET={m:MCQ,o:OUT,e:ERR,f:FILL};
+function render(){$('p9tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'sel':''}">${n}</button>`).join('');let h='';
+ if(tab==='mcq')h=MCQ.map((q,i)=>`<div class="q"><p class="qt">Q${i+1}. ${esc(q.q)}</p>${opts('m'+i,q.o,q.a)}<div class="fb" id="f9m${i}"></div></div>`).join('');
+ if(tab==='calc')h=calcHTML();
+ if(tab==='fill')h=`<p class="lead">اكتبي الناقص بالضبط ثم اضغطي تحقق.</p>`+FILL.map((q,i)=>`<div class="q"><div class="out">${esc(q.pre)}<input class="blank" id="b9f${i}x" aria-label="blank ${i+1}" autocomplete="off" spellcheck="false">${esc(q.post)}</div><div class="row2"><button data-f="${i}">تحقق</button></div><div class="fb" id="f9f${i}"></div></div>`).join('');
+ if(tab==='out')h=`<p class="lead">نفس الأكواد. وش ينطبع في عمود Block no.؟ (NA = Not Allocated)</p>`+OUT.map((q,i)=>`<div class="q"><div class="out">${esc(q.t)}</div>${opts('o'+i,q.o,q.a)}<div class="fb" id="f9o${i}"></div></div>`).join('');
+ if(tab==='err')h=`<p class="lead">وش يصير لو غيّرنا الكود كذا؟</p>`+ERR.map((q,i)=>`<div class="q"><div class="out">${esc(q.code)}</div>${opts('e'+i,q.o,q.a)}<div class="fb" id="f9e${i}"></div></div>`).join('');
+ $('p9pane').innerHTML=h;restore()}
+function mark(id,c){const box=$('p9pane').querySelector(`.opts[data-q="${id}"]`);if(!box)return;const a=+box.dataset.a;
+ [...box.children].forEach((b,j)=>{b.classList.toggle('right',j===a);b.classList.toggle('wrong',j===c&&j!==a)});
+ const fb=$('f9'+id);fb.innerHTML=(c===a?'<b class="y">صح. </b>':'<b class="n">غلط. </b>')+SET[id[0]][+id.slice(1)].e;fb.classList.add('show')}
+function showF(i,ok){const fb=$('f9f'+i);fb.innerHTML=(ok?'<b class="y">صح. </b>':`<b class="n">غلط. </b>الجواب: <span class="en">${esc(FILL[i].a[0])}</span>. `)+FILL[i].e;fb.classList.add('show')}
+function restore(){for(const [k,v] of Object.entries(ans)){if(k[0]==='c')continue;if(k[0]==='f'){const i=+k.slice(1),inp=$('b9f'+i+'x');if(!inp)continue;inp.value=v?FILL[i].a[0]:'';inp.className='blank '+(v?'right':'wrong');showF(i,v)}else if(ansC[k]!=null)mark(k,ansC[k])}}
+$('p9tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
+$('p9pane').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='c9Chk')return calcCheck();if(b.id==='c9Sol')return calcSol();if(b.id==='c9New'){newCalc();return render()}
+ if(b.dataset.f!=null){const i=+b.dataset.f,inp=$('b9f'+i+'x'),v=inp.value.trim().replace(/\s+/g,' ');if(!v)return;const ok=FILL[i].a.includes(v);ans['f'+i]=ok;inp.className='blank '+(ok?'right':'wrong');showF(i,ok);save();return}
+ const box=b.closest('.opts');if(!box)return;const id=box.dataset.q;if(id in ans)return;const c=+b.dataset.i;ans[id]=c===+box.dataset.a;ansC[id]=c;mark(id,c);save()};
+$('p9pane').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.classList.contains('blank'))$('p9pane').querySelector(`[data-f="${t.id.slice(3,-1)}"]`).click();else if(t.closest('.calc'))calcCheck()});
+$('p9rst').onclick=()=>{ans={};ansC={};try{localStorage.removeItem('os9');localStorage.removeItem('os9c')}catch(e){}render();score()};
+render();score();
+}
+</script>
+
+<img src="https://hits.sh/shortttti.github.io/OS-labs.svg" alt="" width="1" height="1" referrerpolicy="no-referrer" loading="eager" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true">
+</body>
+</html>
